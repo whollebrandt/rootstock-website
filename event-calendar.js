@@ -35,10 +35,9 @@ function key(day) {
 }
 let selectedListing = null;
 function eventChoice(day,entry) {
-  const choice = calendarNode('button','public-event-choice');
-  const dot = calendarNode('span','event-dot calendar-' + calendarCategory(entry));
-  dot.setAttribute('aria-hidden','true');
-  choice.append(dot, calendarNode('span','event-name',entry[0]));
+  const category = calendarCategory(entry);
+  const choice = calendarNode('button','public-event-choice calendar-' + category);
+  choice.append(calendarNode('span','event-kind',eventCategoryLabels[category]), calendarNode('span','event-name',entry[0]));
   choice.type = 'button';
   choice.onclick = action => {
     action.stopPropagation();
@@ -134,7 +133,7 @@ render();
 (function(){
   const style=document.createElement('style');
   style.textContent=`#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
-    #cal,.calendar-wrap .calendar-legend{display:none!important}
+    #cal{display:none!important}
     .mobile-fourday{display:block;margin-top:12px}
     .mobile-fourday-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
     .mobile-fourday-nav button{border:1px solid #ffffff30;background:#ffffff12;color:#f2eee7;border-radius:999px;min-width:44px;min-height:44px;font-size:24px;transition:transform .25s cubic-bezier(.2,1.5,.4,1),background .2s}
