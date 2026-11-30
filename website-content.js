@@ -145,7 +145,7 @@
     for (const row of rows) {
       const category = categoryIds[row.category] || 'other';
       const show = ['music','jam'].includes(category) ? {cover:row.cover,checkoutUrl:row.tickets} : null;
-      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets]);
+      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets,(row.additionalFlyers || []).map(item => item.image)]);
     }
     if (typeof render === 'function') {
       const requested = params.get('event');
