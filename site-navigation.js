@@ -7,7 +7,7 @@ const searchStatus = document.querySelector('#site-search-status');
 const searchPages = [
   ['Mug Club', 'mug-club.html', 'Membership, mugs, join, renew, weekly free drink, growler, birthday, discounts'],
   ['Our Menu', 'menu.html', 'Food menu, kitchen, dining, lunch, dinner'],
-  ['Weekly Specials', './#specials', 'Weekly food special, hot honey dipped chicken sandwich, fries, monthly drink specials, cocktails'],
+  ['Weekly Specials', './#specials', 'Weekly food special, monthly drink specials, cocktails'],
   ['Events Calendar', './#events', 'What’s happening, calendar, line dancing, euchre, cornhole'],
   ['Upcoming Music', './#music', 'Live bands, shows, tickets, concerts, open jam night'],
   ['Music Photo Gallery', 'music.html#gallery', 'Photos, music venue, bar, Barrel Room'],
@@ -17,8 +17,13 @@ const searchPages = [
   ['Plan an Event', 'plan-an-event.html', 'Private events, wedding, birthday, party, booking, Barrel Room, inquiry'],
   ['Visit Rootstock', './#visit', 'Williamson New York, address, location, directions']
 ];
+let menuEntries = [];
+document.addEventListener('rootstock-public-menu', ({detail}) => {
+  menuEntries = detail;
+  if (siteSearch.open) showSearchResults();
+});
 function showSearchResults() {
-  const pages = [...searchPages];
+  const pages = [...searchPages,...menuEntries];
   for (const [date, listings] of Object.entries(events)) {
     for (const [name, time] of listings) {
       const formatted = new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', timeZone:'UTC'}).format(new Date(date));
