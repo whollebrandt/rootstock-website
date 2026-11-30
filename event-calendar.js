@@ -62,13 +62,13 @@ function show(day) {
     line.append(badge, document.createTextNode(' ' + title + (time ? ' — ' + time : '')));
     panel.append(line);
     if (description) panel.append(calendarNode('small', 'sub', description));
-    if (flyer) {
+    for (const imageUrl of [flyer, ...(entry[7] || [])].filter(Boolean)) {
       const link = document.createElement('a');
-      link.href = flyer;
+      link.href = imageUrl;
       link.target = '_blank';
       link.rel = 'noopener';
       const image = calendarNode('img', 'event-flyer');
-      image.src = flyer;
+      image.src = imageUrl;
       image.alt = title + ' flyer';
       link.append(image);
       panel.append(link);
@@ -98,7 +98,7 @@ function render() {
     const listings = events[key(day)] || [];
     const button = calendarNode('button', 'day' + (listings.length ? ' has-event' : '') + (selected === day ? ' selected' : ''));
     button.append(calendarNode('span', 'day-num', String(day)));
-    if (listings.length) button.append(calendarNode('span', 'day-label', listings[0][0]), categoryMarkers(listings));
+    if (listings.length) button.append(...listings.map(entry => calendarNode('span','day-label',entry[0])), categoryMarkers(listings));
     button.setAttribute('aria-label', day + ' ' + (listings.map(entry => entry[0] + ' (' + eventCategoryLabels[calendarCategory(entry)] + ')').join(', ') || 'no events'));
     markToday(button, day);
     button.onclick = () => show(day);
