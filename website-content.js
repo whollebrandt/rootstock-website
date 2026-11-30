@@ -155,7 +155,7 @@
         month = eventMonth - 1;
         show(eventDay);
       } else if (selected) {
-        show(selected);
+        show(selected, selectedListing);
       } else {
         render();
       }
