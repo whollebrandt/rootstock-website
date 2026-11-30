@@ -47,8 +47,13 @@
         ? ["Buttermilk chicken","Hot honey butter sauce","Sweet and tangy coleslaw","Brioche bun","Shoestring fries"]
         : (special.description || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       const list = element('ul', '', 'weekly-ingredients');
-      for (const ingredient of ingredients) list.append(element('li', ingredient));
+      const sides = [];
+      for (const line of ingredients) {
+        if (/^side of\s/i.test(line)) sides.push(line);
+        else list.append(element('li', line));
+      }
       if (list.childElementCount) wrapper.append(list);
+      for (const side of sides) wrapper.append(element('p', side, 'sub'));
       card.append(wrapper);
     }
   }
@@ -233,7 +238,7 @@
     if (Object.keys(visit).length) visitorDetails(visit);
     const special = draft?.section === 'weekly'
       ? {...draft.values, photoAlt:draft.values['photo-alt']}
-      : {...(published.weeklySpecial || builtInSpecial), photo:published.weeklyPhoto, photoAlt:published.weeklyPhotoAlt};
+      : {...published.weeklySpecial, photo:published.weeklyPhoto, photoAlt:published.weeklyPhotoAlt};
     weekly(special);
     if (typeof renderMusicList === 'function') renderMusicList();
     const form = document.querySelector('#inquiry-form');
@@ -253,7 +258,7 @@
     [data-weekly-special] ul.weekly-ingredients > li{display:list-item;list-style:disc outside}
     .studio-draft-badge{position:fixed;bottom:12px;left:12px;z-index:1000;padding:9px 14px;border-radius:8px;background:#dfbd9d;color:#141815;font:600 12px system-ui,sans-serif}
   `));
-  weekly(builtInSpecial);
+
   const published = fetch(studioOrigin + '/api/website/published?page=' + encodeURIComponent(page),
     {credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
     .then(response => response.ok ? response.json() : {}).catch(() => ({}));
