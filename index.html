@@ -10,14 +10,14 @@ header{background:linear-gradient(#0b100ff5,#0b100fc2);border-bottom:1px solid #
 </style><link rel="stylesheet" href="site-navigation.css">
 <style>
 #specials{max-width:960px;margin-inline:auto}
-#specials .section-head{margin-bottom:8px}
-#specials .feature-grid{display:flex;flex-direction:column;gap:clamp(20px,3vw,32px)}
-#specials .feature-card{padding:0;background:transparent;border:0;border-radius:0}
-#specials .homepage-drinks{border-top:1px solid #ffffff30;padding-top:clamp(18px,3vw,28px)}
-#specials .homepage-drinks h2{margin:4px 0 8px}
-#specials .feature-card h3{margin:6px 0 8px}
-#specials .weekly-ingredients{line-height:1.45}
-#specials .studio-weekly-content p{margin:8px 0 0}
+#specials .feature-grid{display:flex;flex-direction:column;gap:0}
+#specials .specials-label{margin:0 0 8px;font-weight:650}
+#specials .feature-grid>.specials-label{margin-top:clamp(20px,3vw,32px)}
+#specials .feature-card{padding:clamp(18px,3vw,30px)}
+#specials .feature-card h2{margin:0 0 12px;font-size:clamp(24px,3vw,36px)}
+#specials .feature-card h3{margin:4px 0 10px;font-size:clamp(27px,3.5vw,40px)}
+#specials .weekly-ingredients{font-size:clamp(18px,2vw,22px);line-height:1.55}
+#specials .studio-weekly-content p{margin:12px 0 0;font-size:clamp(16px,1.6vw,19px)}
 #specials .specials-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0}
 #specials .specials-list li,#specials .specials-list li+li{padding:10px 0 0;border-top:1px solid #ffffff20}
 #specials .specials-list p{margin:4px 0 0;line-height:1.45}
@@ -34,12 +34,13 @@ header{background:linear-gradient(#0b100ff5,#0b100fc2);border-bottom:1px solid #
 <main><div class="homepage-content"><div class="homepage-watermark" aria-hidden="true"></div><section class="hero"><div class="hero-content"><div class="eyebrow">Williamson, New York · Cidery & Distillery</div><h1>Welcome to<br>Rootstock.</h1><p>Crafted here. Gathered here. Discover the cider, spirits, food, and live entertainment that make Rootstock a place to stay awhile.</p><div class="actions"><a class="action primary" href="#events">Explore Events</a><a class="action" href="#experience">Discover Rootstock</a></div></div></section>
 
 <section class="section" id="specials" aria-labelledby="specials-title">
-<div class="section-head"><div><div class="eyebrow">From the Kitchen</div><h2 id="specials-title">Weekly Food Special</h2></div></div>
+<div class="eyebrow specials-label">From the Kitchen</div>
 <div class="feature-grid">
-<article class="feature-card" data-weekly-special></article>
+<article class="feature-card" data-weekly-special><h2 id="specials-title">Weekly Special</h2></article>
+<div class="eyebrow specials-label">From the Bar</div>
 <article class="feature-card homepage-drinks">
-<header><div class="eyebrow">From the Bar</div><h2>Monthly Drink Special</h2></header>
-<div class="tag" hidden></div><h3></h3><ul class="specials-list"></ul>
+<header><h2>Monthly Drink Special</h2></header>
+<div class="tag"></div><h3></h3><ul class="specials-list"></ul>
 </article>
 </div></section>
 
