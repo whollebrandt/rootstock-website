@@ -252,6 +252,11 @@
       ? {...draft.values, photoAlt:draft.values['photo-alt']}
       : {...published.weeklySpecial, photo:published.weeklyPhoto, photoAlt:published.weeklyPhotoAlt};
     weekly(special);
+    const searchEntries = [];
+    if (special.title) searchEntries.push([special.title,'./#specials',(special.description || '').split('\n').join(' · ')]);
+    const drinks = fields.find(field => field.section === 'drinks' && field.key === 'drinks')?.value || [];
+    for (const drink of drinks) if (drink.name) searchEntries.push([drink.name,'./#specials',drink.description || '']);
+    document.dispatchEvent(new CustomEvent('rootstock-public-menu',{detail:searchEntries}));
     if (typeof renderMusicList === 'function') renderMusicList();
     const form = document.querySelector('#inquiry-form');
     if (form?.dataset.delivery === 'enabled') {
