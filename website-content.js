@@ -42,7 +42,13 @@
       card.querySelector(':scope > h3')?.remove();
       card.querySelector(':scope > p.sub')?.remove();
       const wrapper = element('div', '', 'studio-weekly-content');
-      wrapper.append(...contents, element('h3', special.title), element('p', special.description, 'sub'));
+      wrapper.append(...contents, element('h3', special.title));
+      const ingredients = special.description === builtInSpecial.description
+        ? ["Buttermilk chicken","Hot honey butter sauce","Sweet and tangy coleslaw","Brioche bun","Shoestring fries"]
+        : (special.description || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const list = element('ul', '', 'weekly-ingredients');
+      for (const ingredient of ingredients) list.append(element('li', ingredient));
+      if (list.childElementCount) wrapper.append(list);
       card.append(wrapper);
     }
   }
@@ -243,6 +249,8 @@
     .studio-visit a{display:block}
     .studio-food-menu img,#drink-specials li img,#specials li img{display:block;max-width:min(100%,240px);max-height:240px;object-fit:cover;border-radius:12px;margin:8px 0}
     .studio-weekly-content .special-photo{display:block}
+    [data-weekly-special] ul.weekly-ingredients{list-style:disc outside;padding-left:1.4em;margin:.5em 0 0}
+    [data-weekly-special] ul.weekly-ingredients > li{display:list-item;list-style:disc outside}
     .studio-draft-badge{position:fixed;bottom:12px;left:12px;z-index:1000;padding:9px 14px;border-radius:8px;background:#dfbd9d;color:#141815;font:600 12px system-ui,sans-serif}
   `));
   weekly(builtInSpecial);
