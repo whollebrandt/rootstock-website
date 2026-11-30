@@ -1,7 +1,7 @@
 const musicList = document.querySelector('#music-list');
 const ticketDialog = document.querySelector('#ticket-preview');
-const todayInWilliamson = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
 function renderMusicList() {
+  const todayInWilliamson = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
   musicList.replaceChildren();
   const listingLimit = Number(musicList.dataset.limit || Infinity);
 for (const [date, listings] of Object.entries(events).sort(([a], [b]) => a.localeCompare(b))) {
