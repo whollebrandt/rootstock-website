@@ -22,14 +22,21 @@ function categoryMarkers(listings) {
   markers.append(...categories.map(category => calendarNode('span', 'event-dot calendar-' + category)));
   return markers;
 }
-const venueDate = new Intl.DateTimeFormat('en-US', {
+const venueClock = new Intl.DateTimeFormat('en-US', {
   timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric'
-}).formatToParts(new Date());
+});
+let venueDate = venueClock.formatToParts(new Date());
 const venuePart = type => Number(venueDate.find(part => part.type === type).value);
-const firstMonth = venuePart('year') * 12 + venuePart('month') - 1;
-const lastMonth = firstMonth + 2;
+let firstMonth = venuePart('year') * 12 + venuePart('month') - 1;
+let lastMonth = firstMonth + 2;
 let year = venuePart('year'), month = venuePart('month') - 1, selected = null;
 const cal = document.getElementById('cal'), detail = document.getElementById('detail');
+function markToday(button, day) {
+  if (year === venuePart('year') && month === venuePart('month') - 1 && day === venuePart('day')) {
+    button.setAttribute('aria-current','date');
+    button.append(calendarNode('span','today-label','Today'));
+  }
+}
 function key(day) {
   return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 }
@@ -93,6 +100,7 @@ function render() {
     button.append(calendarNode('span', 'day-num', String(day)));
     if (listings.length) button.append(calendarNode('span', 'day-label', listings[0][0]), categoryMarkers(listings));
     button.setAttribute('aria-label', day + ' ' + (listings.map(entry => entry[0] + ' (' + eventCategoryLabels[calendarCategory(entry)] + ')').join(', ') || 'no events'));
+    markToday(button, day);
     button.onclick = () => show(day);
     cal.append(button);
   }
@@ -116,7 +124,7 @@ render();
 /* Responsive four-day mobile calendar; desktop month grid remains unchanged. */
 (function(){
   const style=document.createElement('style');
-  style.textContent=`@media(max-width:700px){
+  style.textContent=`#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
     #cal,.calendar-wrap .calendar-legend{display:none!important}
     .mobile-fourday{display:block;margin-top:12px}
     .mobile-fourday-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
@@ -163,7 +171,7 @@ render();
       const content=document.createElement('span');content.className='mobile-day-events';
       if(entries.length){entries.forEach(([name,time])=>{const line=document.createElement('span');line.textContent=name;const sub=document.createElement('small');sub.textContent=time;line.append(sub);content.append(line)})}
       else {const empty=document.createElement('small');empty.textContent='No events scheduled';content.append(empty)}
-      button.append(date,content);button.onclick=()=>show(d);list.append(button);
+      button.append(date,content);markToday(button,d);button.onclick=()=>show(d);list.append(button);
     }
   }
   mobile.querySelector('.mobile-back').onclick=()=>{offset=Math.max(0,offset-4);drawMobile()};
@@ -173,5 +181,24 @@ render();
   const originalMove=move;
   move=function(n){offset=0;originalMove(n)};
   drawMobile();
+  function checkDate() {
+    const previous = venuePart('day');
+    const oldMonth = firstMonth;
+    venueDate = venueClock.formatToParts(new Date());
+    firstMonth = venuePart('year') * 12 + venuePart('month') - 1;
+    lastMonth = firstMonth + 2;
+    if (previous === venuePart('day') && oldMonth === firstMonth) return;
+    const viewing = year * 12 + month;
+    if (viewing === oldMonth || viewing < firstMonth || viewing > lastMonth) {
+      year = venuePart('year');
+      month = venuePart('month') - 1;
+      move(0);
+      offset = venuePart('day') - 1;
+    }
+    render();
+    if (typeof renderMusicList === 'function') renderMusicList();
+  }
+  setInterval(checkDate, 1000);
+  document.addEventListener('visibilitychange', checkDate);
 })();
 
