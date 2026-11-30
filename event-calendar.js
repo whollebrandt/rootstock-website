@@ -40,7 +40,18 @@ function markToday(button, day) {
 function key(day) {
   return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 }
-function show(day) {
+let selectedListing = null;
+function eventChoice(day,entry) {
+  const choice = calendarNode('button','day-label public-event-choice',entry[0]);
+  choice.type = 'button';
+  choice.onclick = action => {
+    action.stopPropagation();
+    show(day, entry);
+    detail.scrollIntoView({block:'nearest'});
+  };
+  return choice;
+}
+function show(day, chosen = null) {
   if (year * 12 + month < firstMonth || year * 12 + month > lastMonth) {
     year = venuePart('year');
     month = venuePart('month') - 1;
@@ -48,7 +59,9 @@ function show(day) {
     return;
   }
   selected = day;
-  const listings = events[key(day)] || [];
+  const all = events[key(day)] || [];
+  selectedListing = chosen && all.find(row=>row[0]===chosen[0] && row[1]===chosen[1]);
+  const listings = selectedListing ? [selectedListing] : all;
   const date = new Date(year, month, day).toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
   const panel = document.createElement('div');
   panel.append(calendarNode('span', 'tag', date), calendarNode('strong', '', listings.map(row => row[0]).join(' · ') || 'No listed events'));
@@ -96,9 +109,9 @@ function render() {
   }
   for (let day = 1; day <= days; day++) {
     const listings = events[key(day)] || [];
-    const button = calendarNode('button', 'day' + (listings.length ? ' has-event' : '') + (selected === day ? ' selected' : ''));
+    const button = calendarNode(listings.length ? 'div' : 'button', 'day' + (listings.length ? ' has-event' : '') + (selected === day ? ' selected' : ''));
     button.append(calendarNode('span', 'day-num', String(day)));
-    if (listings.length) button.append(...listings.map(entry => calendarNode('span','day-label',entry[0])), categoryMarkers(listings));
+    if (listings.length) button.append(...listings.map(entry => eventChoice(day,entry)), categoryMarkers(listings));
     button.setAttribute('aria-label', day + ' ' + (listings.map(entry => entry[0] + ' (' + eventCategoryLabels[calendarCategory(entry)] + ')').join(', ') || 'no events'));
     markToday(button, day);
     button.onclick = () => show(day);
@@ -124,7 +137,7 @@ render();
 /* Responsive four-day mobile calendar; desktop month grid remains unchanged. */
 (function(){
   const style=document.createElement('style');
-  style.textContent=`#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
+  style.textContent=`.public-event-choice{display:block;width:100%;color:inherit;background:transparent;text-align:left;white-space:normal;border:0;padding:3px 0;font:inherit;cursor:pointer}.public-event-choice:hover,.public-event-choice:focus-visible{text-decoration:underline}#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
     #cal,.calendar-wrap .calendar-legend{display:none!important}
     .mobile-fourday{display:block;margin-top:12px}
     .mobile-fourday-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
@@ -163,13 +176,13 @@ render();
     const list=mobile.querySelector('.mobile-fourday-list');list.replaceChildren();
     for(let d=start;d<=end;d++){
       const entries=events[key(d)]||[];
-      const button=document.createElement('button');
-      button.type='button';button.className='mobile-day'+(selected===d?' selected':'');
+      const button=document.createElement(entries.length?'div':'button');
+      if (!entries.length) button.type='button';button.className='mobile-day'+(selected===d?' selected':'');
       button.setAttribute('aria-label',new Date(year,month,d).toDateString()+': '+(entries.length?entries.map(e=>e[0]).join(', '):'No listed events'));
       const date=document.createElement('span');date.className='mobile-day-date';
       date.innerHTML='<span class="mobile-day-weekday">'+new Date(year,month,d).toLocaleDateString('en-US',{weekday:'short'})+'</span><span class="mobile-day-number">'+d+'</span>';
       const content=document.createElement('span');content.className='mobile-day-events';
-      if(entries.length){entries.forEach(([name,time])=>{const line=document.createElement('span');line.textContent=name;const sub=document.createElement('small');sub.textContent=time;line.append(sub);content.append(line)})}
+      if(entries.length){entries.forEach(entry=>{const time=entry[1];const line=eventChoice(d,entry);const sub=document.createElement('small');sub.textContent=time;line.append(sub);content.append(line)})}
       else {const empty=document.createElement('small');empty.textContent='No events scheduled';content.append(empty)}
       button.append(date,content);markToday(button,d);button.onclick=()=>show(d);list.append(button);
     }
