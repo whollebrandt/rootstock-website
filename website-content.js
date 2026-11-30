@@ -139,7 +139,7 @@
     }
     if (categories.size) document.querySelector('#specials')?.before(menu);
   }
-  function publicEvents(rows) {
+  function publicEvents(rows, followLink = true) {
     for (const date of Object.keys(events)) delete events[date];
     const categoryIds = {'Music':'music','Cornhole':'cornhole','Euchre':'euchre','Jam Night':'jam','Line Dancing':'dancing','Other events':'other'};
     for (const row of rows) {
@@ -149,7 +149,7 @@
     }
     if (typeof render === 'function') {
       const requested = params.get('event');
-      if (requested && Object.hasOwn(events, requested)) {
+      if (followLink && requested && Object.hasOwn(events, requested)) {
         const [eventYear, eventMonth, eventDay] = requested.split('-').map(Number);
         year = eventYear;
         month = eventMonth - 1;
@@ -271,11 +271,31 @@
     .studio-draft-badge{position:fixed;bottom:12px;left:12px;z-index:1000;padding:9px 14px;border-radius:8px;background:#dfbd9d;color:#141815;font:600 12px system-ui,sans-serif}
   `));
 
-  const published = fetch(studioOrigin + '/api/website/published?page=' + encodeURIComponent(page),
+  const readPublication = () => fetch(studioOrigin + '/api/website/published?page=' + encodeURIComponent(page),
     {credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})
-    .then(response => response.ok ? response.json() : {}).catch(() => ({}));
+    .then(response => { if (!response.ok) throw Error('Publication unavailable'); return response.json(); });
+  const published = readPublication().catch(() => ({}));
   if (!inPreview) {
-    published.then(data => renderContent(data));
+    let revision, refreshing = false;
+    published.then(data => { renderContent(data); revision = data.revision; });
+    async function refreshEvents() {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      try {
+        const data = await readPublication();
+        if (data.revision !== revision) {
+          const listings = data.fields?.find(field => field.section === 'events' && field.key === 'listings');
+          publicEvents(listings?.value || [], false);
+          if (typeof renderMusicList === 'function') renderMusicList();
+          revision = data.revision;
+        }
+      } catch (_) { /* Keep the last successful publication while offline. */ }
+      finally { refreshing = false; }
+    }
+    if (typeof events !== 'undefined') {
+      setInterval(refreshEvents, 30000);
+      document.addEventListener('visibilitychange', refreshEvents);
+    }
     return;
   }
   let rendered = false;
