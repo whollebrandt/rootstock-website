@@ -22,6 +22,7 @@
 .event-detail{display:flex;align-items:center;justify-content:space-between;gap:18px;border-radius:20px;background:#ffffff0b;padding:23px;margin-top:18px;min-height:115px}
 .event-detail strong{display:block;font-size:19px;margin:7px 0}
 .event-detail small{color:var(--muted)}
+.event-detail small.sub{display:block;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
 
 @media(max-width:760px){.calendar-wrap{border-radius:22px;padding:13px}
 .cal-grid{gap:4px}
