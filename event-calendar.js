@@ -15,13 +15,6 @@ function calendarNode(tag, className, text) {
 function calendarCategory(entry) {
   return eventCategory(entry[0], entry[4]);
 }
-function categoryMarkers(listings) {
-  const categories = [...new Set(listings.map(calendarCategory))];
-  const markers = calendarNode('span', 'day-markers');
-  markers.setAttribute('aria-hidden', 'true');
-  markers.append(...categories.map(category => calendarNode('span', 'event-dot calendar-' + category)));
-  return markers;
-}
 const venueClock = new Intl.DateTimeFormat('en-US', {
   timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric'
 });
@@ -42,7 +35,10 @@ function key(day) {
 }
 let selectedListing = null;
 function eventChoice(day,entry) {
-  const choice = calendarNode('button','day-label public-event-choice',entry[0]);
+  const choice = calendarNode('button','public-event-choice');
+  const dot = calendarNode('span','event-dot calendar-' + calendarCategory(entry));
+  dot.setAttribute('aria-hidden','true');
+  choice.append(dot, calendarNode('span','event-name',entry[0]));
   choice.type = 'button';
   choice.onclick = action => {
     action.stopPropagation();
@@ -111,7 +107,7 @@ function render() {
     const listings = events[key(day)] || [];
     const button = calendarNode(listings.length ? 'div' : 'button', 'day' + (listings.length ? ' has-event' : '') + (selected === day ? ' selected' : ''));
     button.append(calendarNode('span', 'day-num', String(day)));
-    if (listings.length) button.append(...listings.map(entry => eventChoice(day,entry)), categoryMarkers(listings));
+    if (listings.length) button.append(...listings.map(entry => eventChoice(day,entry)));
     button.setAttribute('aria-label', day + ' ' + (listings.map(entry => entry[0] + ' (' + eventCategoryLabels[calendarCategory(entry)] + ')').join(', ') || 'no events'));
     markToday(button, day);
     button.onclick = () => show(day);
@@ -137,7 +133,7 @@ render();
 /* Responsive four-day mobile calendar; desktop month grid remains unchanged. */
 (function(){
   const style=document.createElement('style');
-  style.textContent=`.public-event-choice{display:block;width:100%;color:inherit;background:transparent;text-align:left;white-space:normal;border:0;padding:3px 0;font:inherit;cursor:pointer}.public-event-choice:hover,.public-event-choice:focus-visible{text-decoration:underline}#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
+  style.textContent=`#cal [aria-current=date],.mobile-fourday [aria-current=date]{outline:2px solid #ddb58e;outline-offset:-2px}.today-label{display:block;color:#edc9a7;font-size:12px;font-weight:700}\n@media(max-width:700px){
     #cal,.calendar-wrap .calendar-legend{display:none!important}
     .mobile-fourday{display:block;margin-top:12px}
     .mobile-fourday-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
@@ -146,13 +142,13 @@ render();
     .mobile-fourday-nav button:disabled{opacity:.3}
     .mobile-fourday-range{font-size:14px;font-weight:650;text-align:center}
     .mobile-fourday-list{display:grid;gap:10px}
-    .mobile-day{width:100%;text-align:left;display:flex;gap:15px;align-items:center;min-height:85px;padding:14px;border-radius:20px;border:1px solid #ffffff18;background:linear-gradient(135deg,#ffffff12,#ffffff06);color:#f2eee7;transition:transform .35s cubic-bezier(.2,1.6,.35,1),background .2s,border-color .2s}
+    .mobile-day{width:100%;text-align:left;display:flex;gap:15px;align-items:flex-start;min-height:85px;padding:14px;border-radius:20px;border:1px solid #ffffff18;background:linear-gradient(135deg,#ffffff12,#ffffff06);color:#f2eee7;transition:transform .35s cubic-bezier(.2,1.6,.35,1),background .2s,border-color .2s}
     .mobile-day:active{transform:scale(.97)}
     .mobile-day.selected{border-color:#c9a27c;background:#c9a27c20}
     .mobile-day-date{width:51px;flex-shrink:0;text-align:center}
     .mobile-day-weekday{display:block;color:#b7b9b2;font-size:11px;letter-spacing:.09em}
     .mobile-day-number{display:block;font-size:28px;font-weight:700;line-height:1.15}
-    .mobile-day-events{display:grid;gap:5px;font-size:14px;min-width:0}
+    .mobile-day-events{flex:1;display:grid;gap:5px;font-size:14px;min-width:0}
     .mobile-day-events small{display:block;color:#b7b9b2;font-size:12px}
     .mobile-day-events .event-dot{display:inline-block;margin-right:6px}
   }
