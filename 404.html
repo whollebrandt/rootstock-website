@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Rootstock</title>
+<script>
+const path = location.pathname;
+const reserved = /^\/(?:api|assets|media|images|fonts|static|\.well-known)(?:\/|$)/i;
+const file = /\/[^/]*\.[^/]+\/?$/.test(path);
+const page = /\.(?:html?|php|aspx?)\/?$/i.test(path);
+if (path !== '/' && !reserved.test(path) && (!file || page)) location.replace('/');
+</script>
+<main><h1>Page not found</h1><a href="/">Visit the Rootstock homepage</a></main></html>
