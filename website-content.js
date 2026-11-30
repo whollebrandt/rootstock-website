@@ -164,6 +164,18 @@
   function visitorDetails(values) {
     const footer = document.querySelector('footer');
     if (!footer) return;
+    if (footer.hasAttribute('data-home-visit')) {
+      const business = footer.querySelector('[data-business]');
+      if (values.business) business.textContent = values.business;
+      footer.querySelector('[data-address]').textContent = [values.address, values.location].filter(Boolean).join(', ');
+      footer.querySelector('[data-hours]').textContent = values.hours || '';
+      const contacts = footer.querySelector('[data-contacts]');
+      contacts.replaceChildren();
+      if (values.phone) contacts.append(link('tel:' + values.phone.replace(/[^+0-9]/g, ''), values.phone));
+      if (values.email) contacts.append(link('mailto:' + values.email, values.email));
+      if (values.directions) contacts.append(link(values.directions, 'Get directions'));
+      return;
+    }
     const first = footer.querySelector('strong');
     if (first && values.business) first.textContent = values.business;
     const location = footer.querySelector('strong + :is(span,p)');
