@@ -22,12 +22,24 @@ function categoryMarkers(listings) {
   markers.append(...categories.map(category => calendarNode('span', 'event-dot calendar-' + category)));
   return markers;
 }
-let year = 2026, month = 10, selected = null;
+const venueDate = new Intl.DateTimeFormat('en-US', {
+  timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric'
+}).formatToParts(new Date());
+const venuePart = type => Number(venueDate.find(part => part.type === type).value);
+const firstMonth = venuePart('year') * 12 + venuePart('month') - 1;
+const lastMonth = firstMonth + 2;
+let year = venuePart('year'), month = venuePart('month') - 1, selected = null;
 const cal = document.getElementById('cal'), detail = document.getElementById('detail');
 function key(day) {
   return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 }
 function show(day) {
+  if (year * 12 + month < firstMonth || year * 12 + month > lastMonth) {
+    year = venuePart('year');
+    month = venuePart('month') - 1;
+    move(0);
+    return;
+  }
   selected = day;
   const listings = events[key(day)] || [];
   const date = new Date(year, month, day).toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
@@ -64,6 +76,8 @@ function show(day) {
   render();
 }
 function render() {
+  document.getElementById('prev').disabled = year * 12 + month <= firstMonth;
+  document.getElementById('next').disabled = year * 12 + month >= lastMonth;
   document.getElementById('monthTitle').textContent = new Date(year, month, 1).toLocaleDateString('en-US', {month:'long',year:'numeric'});
   cal.replaceChildren(...['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day => calendarNode('div', 'weekday', day)));
   const first = new Date(year, month, 1).getDay();
@@ -84,6 +98,8 @@ function render() {
   }
 }
 function move(change) {
+  const target = year * 12 + month + change;
+  if (target < firstMonth || target > lastMonth) return;
   const next = new Date(year, month + change, 1);
   year = next.getFullYear();
   month = next.getMonth();
@@ -128,7 +144,7 @@ render();
   mobile.setAttribute('aria-label','Four-day events calendar');
   mobile.innerHTML='<div class="mobile-fourday-nav"><button type="button" class="mobile-back" aria-label="Previous four days">‹</button><span class="mobile-fourday-range"></span><button type="button" class="mobile-forward" aria-label="Next four days">›</button></div><div class="mobile-fourday-list"></div>';
   cal.before(mobile);
-  let offset=0;
+  let offset=venuePart('day')-1;
   function drawMobile(){
     const days=new Date(year,month+1,0).getDate();
     offset=Math.max(0,Math.min(offset,Math.max(0,days-4)));
