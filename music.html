@@ -27,7 +27,7 @@ header.music-header{position:relative}.music-header .nav{display:flex;flex-wrap:
 </section><section class="section" id="apply" aria-labelledby="apply-title">
 <div class="section-head"><div><div class="eyebrow">Music booking</div><h2 id="apply-title">Apply to Play at Rootstock</h2><p class="sub">Solo acts, duos, and bands can tell us what they play, share a live performance, and give us an idea of their availability. Use a video link our booking team can open.</p></div></div>
 <form id="music-application" class="inquiry-form" method="post">
-<p class="sub wide">The button opens an email draft to our booking team. Review the draft and send it from your email app.</p>
+<p class="sub wide">Submit your application directly to the Rootstock booking team.</p>
 <label>Artist or band name<input name="act" required maxlength="120"></label>
 <label>Booking contact<input name="contact" autocomplete="name" required maxlength="120"></label>
 <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
@@ -41,8 +41,8 @@ header.music-header{position:relative}.music-header .nav{display:flex;flex-wrap:
 <label>Set length<input name="sets" required maxlength="100" placeholder="For example, two 45-minute sets"></label>
 <label>Sound and equipment needs<input name="sound" required maxlength="220" placeholder="Do you bring a PA? What else do you need?"></label>
 <label class="wide">Other notes or recent venues (optional)<textarea name="notes" rows="4" maxlength="450"></textarea></label>
-<button type="submit" class="action primary wide" disabled>Open Application Email</button>
-<p class="sub wide">You can also contact <a href="mailto:music@rootstockciderandspirits.com">music@rootstockciderandspirits.com</a>.</p>
+<button type="submit" class="action primary wide" disabled>Submit</button>
+<p class="sub wide" id="application-status" role="status"></p><p class="sub wide">You can also contact <a href="mailto:music@rootstockciderandspirits.com">music@rootstockciderandspirits.com</a>.</p>
 </form>
 </section><section class="section" id="gallery" aria-labelledby="gallery-title">
 <div class="section-head"><div><div class="eyebrow">Around Rootstock</div><h2 id="gallery-title">Photo Gallery</h2></div></div>
@@ -55,15 +55,24 @@ header.music-header{position:relative}.music-header .nav{display:flex;flex-wrap:
 <script src="event-data.js"></script><script src="music-list.js"></script>
 <script>
 const application = document.querySelector('#music-application');
-application.addEventListener('submit', event => {
+let submissionId='',lastAnswers='';
+application.addEventListener('submit', async event => {
   event.preventDefault();
-  const fields = new FormData(application);
-  const lines = [...application.querySelectorAll('[name]')].map(input => {
-    const label = input.closest('label').firstChild.textContent.trim();
-    return label + ': ' + fields.get(input.name).trim();
-  });
-  const subject = 'Rootstock music application: ' + fields.get('act').trim();
-  location.href = 'mailto:' + (application.dataset.email || 'music@rootstockciderandspirits.com') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+  const button=application.querySelector('button'),status=document.querySelector('#application-status');
+  if(button.disabled)return;
+  const answers=Object.fromEntries(new FormData(application)),signature=JSON.stringify(answers);
+  if(signature!==lastAnswers){submissionId=crypto.randomUUID();lastAnswers=signature}
+  button.disabled=true;status.textContent='Submitting application…';
+  try{
+    const response=await fetch('https://rootstock-creative-studio-dev-api.onrender.com/api/music-applications',{
+      method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:submissionId,answers})
+    });
+    const result=await response.json();if(!response.ok||!result.received)throw Error(result.detail||'Please try again.');
+    status.textContent='Your application was received by the Rootstock booking team.';
+    if(JSON.stringify(Object.fromEntries(new FormData(application)))===signature)application.reset();
+    lastAnswers='';submissionId='';
+  }catch(error){status.textContent='Could not confirm submission. '+error.message+' Your answers are still here.'}
+  finally{button.disabled=false}
 });
 application.querySelector('button').disabled = false;
 </script><script src="site-navigation.js"></script>
