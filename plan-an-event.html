@@ -9,8 +9,8 @@
 <p id="site-search-status" class="sub" role="status"></p><ul class="search-results" id="site-search-results"></ul>
 </dialog><main><section class="section" id="inquiry" aria-labelledby="inquiry-title">
 <div class="section-head"><div><div class="eyebrow">Private gatherings</div><h1 id="inquiry-title">Plan an Event</h1><p class="sub">Share a few details so our events team can follow up.</p></div></div>
-<form id="inquiry-form" class="inquiry-form" method="post">
-<p id="inquiry-note" class="sub wide">Preview mode. This form does not send email yet.</p>
+<form id="inquiry-form" class="inquiry-form" data-delivery="mailto">
+<p id="inquiry-note" class="sub wide">Submit opens an email draft. Review it in your email app and send it to our events team.</p>
 <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
@@ -18,8 +18,13 @@
 <label>Preferred date (optional)<input name="preferred_date" type="date"></label>
 <label>Estimated guest count<input name="guest_count" type="number" min="1" step="1" required></label>
 <label class="wide">Anything else we should know? (optional)<textarea name="details" rows="5" maxlength="3000"></textarea></label>
-<button type="submit" disabled class="action primary wide">Preview Submission</button>
+<button type="submit" disabled class="action primary wide">Submit</button>
 <p id="inquiry-status" class="sub wide" role="status"></p>
+<div class="wide" id="inquiry-fallback" hidden>
+<p>If your email app didn’t open, copy the inquiry below into an email to <a href="mailto:events@rootstockciderandspirits.com">events@rootstockciderandspirits.com</a>.</p>
+<label>Your email draft<textarea id="inquiry-copy" readonly rows="8"></textarea></label>
+</div>
+<noscript><p>Email your inquiry to <a href="mailto:events@rootstockciderandspirits.com">events@rootstockciderandspirits.com</a>.</p></noscript>
 </form>
 </section>
 <section id="events" aria-labelledby="events-title">
@@ -36,20 +41,24 @@
 </section></main><footer>Rootstock Cider &amp; Spirits · Williamson, New York</footer><script>
 const inquiryForm = document.querySelector('#inquiry-form');
 const inquiryStatus = document.querySelector('#inquiry-status');
-// Use a verified form service endpoint that delivers to events@rootstockciderandspirits.com.
-const inquiryEndpoint = '';
-inquiryForm.querySelector('button').disabled = false;
-if (inquiryEndpoint) {
-  inquiryForm.action = inquiryEndpoint;
-  inquiryForm.querySelector('button').textContent = 'Send Inquiry';
-  document.querySelector('#inquiry-note').textContent = 'We’ll use your contact details to respond to your inquiry.';
-} else {
-  inquiryForm.addEventListener('submit', event => {
-    if (inquiryForm.dataset.delivery === 'enabled') return;
-    event.preventDefault();
-    inquiryStatus.textContent = 'Preview submission complete. Your details were not sent.';
-  });
-}
+const inquiryRecipient = 'events@rootstockciderandspirits.com';
+inquiryForm.querySelector('button[type="submit"]').disabled = false;
+inquiryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(inquiryForm);
+  const subject = 'Rootstock event inquiry — ' + data.get('event_type') + ' — ' + data.get('name').trim();
+  const answers = [
+    ['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'],
+    ['Event type', 'event_type'], ['Preferred date', 'preferred_date'],
+    ['Estimated guest count', 'guest_count'], ['Additional details', 'details']
+  ];
+  const body = answers.map(([label, key]) => label + ': ' + (data.get(key).trim() || 'Not provided'))
+    .join('\n').replace(/\r\n|\r|\n/g, '\r\n');
+  document.querySelector('#inquiry-copy').value = 'Subject: ' + subject + '\n\n' + body;
+  document.querySelector('#inquiry-fallback').hidden = false;
+  inquiryStatus.textContent = 'Your draft is ready. Send it from your email app to complete your inquiry.';
+  window.location.href = 'mailto:' + inquiryRecipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+});
 </script><script src="event-data.js"></script><script src="event-calendar.js"></script><script src="site-navigation.js"></script>
 <script src="website-content.js"></script>
 </body></html>
