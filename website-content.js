@@ -203,7 +203,7 @@
         if (value && document.querySelector('#music-application')) document.querySelector('#music-application').dataset.email = value;
         break;
       case 'inquiryEndpoint':
-        if (value && !inPreview && document.querySelector('#inquiry-form')) {
+        if (value && !inPreview && document.querySelector('#inquiry-form:not([data-delivery="mailto"])')) {
           const form = document.querySelector('#inquiry-form');
           form.action = value;
           form.dataset.delivery = 'enabled';
@@ -244,7 +244,12 @@
       target:document.evaluate(binding.path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue,
       attribute:binding.attribute, value:field.value,
     })));
-    for (const {target, attribute, value} of targets) if (target) bind(target, attribute, value);
+    for (const {target, attribute, value} of targets) {
+      if (!target) continue;
+      if (target.parentElement?.closest('[data-delivery="mailto"]') &&
+          (value === 'Preview Submission' || value === 'Preview mode. This form does not send email yet.')) continue;
+      bind(target, attribute, value);
+    }
     for (const field of fields) if (field.effect) effect(field.effect, field.value);
     const visit = Object.fromEntries(fields.filter(field => field.effect === 'visit').map(field => [field.key,field.value]));
     if (Object.keys(visit).length) visitorDetails(visit);
