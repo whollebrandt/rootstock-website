@@ -45,7 +45,7 @@ inquiryForm.addEventListener('submit', event => {
   if (!inquiryForm.reportValidity()) return;
   const data = new FormData(inquiryForm);
   const fields = [
-    ['Name','name'], ['Email','email'], ['Phone','phone'],
+    ['Name','name'], ['Email','email'], ['Phone','phone'], ['Event type','event_type'],
     ['Preferred date','preferred_date'], ['Estimated guest count','guest_count'],
     ['Event details','details']
   ];
