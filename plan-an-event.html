@@ -10,7 +10,7 @@
 </dialog><main><section class="section" id="inquiry" aria-labelledby="inquiry-title">
 <div class="section-head"><div><div class="eyebrow">Private gatherings</div><h1 id="inquiry-title">Plan an Event</h1><p class="sub">Share a few details so our events team can follow up.</p></div></div>
 <form id="inquiry-form" class="inquiry-form" method="post">
-<p id="inquiry-note" class="sub wide">Preview mode. This form does not send email yet.</p>
+<p id="inquiry-note" class="sub wide">Submit opens a draft to <a href="mailto:events@rootstockciderandspirits.com">events@rootstockciderandspirits.com</a>. Review it in your email app and tap Send.</p>
 <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
@@ -18,8 +18,9 @@
 <label>Preferred date (optional)<input name="preferred_date" type="date"></label>
 <label>Estimated guest count<input name="guest_count" type="number" min="1" step="1" required></label>
 <label class="wide">Anything else we should know? (optional)<textarea name="details" rows="5" maxlength="3000"></textarea></label>
-<button type="submit" disabled class="action primary wide">Preview Submission</button>
+<button type="submit" disabled class="action primary wide">Submit</button>
 <p id="inquiry-status" class="sub wide" role="status"></p>
+<label id="inquiry-copy" class="wide" hidden style="display:none">Copy these details into your email app<textarea id="inquiry-draft" readonly rows="8"></textarea></label>
 </form>
 </section>
 <section id="events" aria-labelledby="events-title">
@@ -36,18 +37,26 @@
 </section></main><footer>Rootstock Cider &amp; Spirits · Williamson, New York</footer><script>
 const inquiryForm = document.querySelector('#inquiry-form');
 const inquiryStatus = document.querySelector('#inquiry-status');
-// Use a verified form service endpoint that delivers to events@rootstockciderandspirits.com.
-const inquiryEndpoint = '';
-inquiryForm.querySelector('button').disabled = false;
-if (inquiryEndpoint) {
-  inquiryForm.action = inquiryEndpoint;
-  inquiryForm.querySelector('button').textContent = 'Send Inquiry';
-  document.querySelector('#inquiry-note').textContent = 'We’ll use your contact details to respond to your inquiry.';
-} else {
-  inquiryForm.addEventListener('submit', event => {
-    event.preventDefault();
-    inquiryStatus.textContent = 'Preview submission complete. Your details were not sent.';
-  });
-}
+const inquiryCopy = document.querySelector('#inquiry-copy');
+const inquiryDraft = document.querySelector('#inquiry-draft');
+inquiryForm.querySelector('button[type="submit"]').disabled = false;
+inquiryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!inquiryForm.reportValidity()) return;
+  const data = new FormData(inquiryForm);
+  const fields = [
+    ['Name','name'], ['Email','email'], ['Phone','phone'],
+    ['Preferred date','preferred_date'], ['Estimated guest count','guest_count'],
+    ['Event details','details']
+  ];
+  const body = fields.map(([label, key]) => label + ': ' + (String(data.get(key) || '').trim() || 'Not provided')).join('\r\n');
+  const recipient = 'events@rootstockciderandspirits.com';
+  const subject = 'Rootstock event inquiry';
+  inquiryDraft.value = 'To: ' + recipient + '\nSubject: ' + subject + '\n\n' + body;
+  inquiryCopy.hidden = false;
+  inquiryCopy.style.display = "grid";
+  inquiryStatus.textContent = 'If your email app opens, review the draft and tap Send. If it doesn’t, copy the details below. Nothing has been sent by this site.';
+  window.location.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+});
 </script><script src="event-data.js"></script><script src="event-calendar.js"></script><script src="site-navigation.js"></script>
 </body></html>
