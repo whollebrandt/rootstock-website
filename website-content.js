@@ -145,15 +145,20 @@
     for (const row of rows) {
       const category = categoryIds[row.category] || 'other';
       const show = ['music','jam'].includes(category) ? {cover:row.cover,checkoutUrl:row.tickets} : null;
-      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets,(row.additionalFlyers || []).map(item => item.image)]);
+      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets,(row.additionalFlyers || []).map(item => item.image),row.id]);
     }
     if (typeof render === 'function') {
       const requested = params.get('event');
-      if (followLink && requested && Object.hasOwn(events, requested)) {
-        const [eventYear, eventMonth, eventDay] = requested.split('-').map(Number);
+      const requestedId = followLink && params.get('listing');
+      const occurrence = /^fl1:[a-f0-9]{64}$/.test(requestedId || '');
+      const linkedRow = requestedId && rows.find(row => row.id === requestedId ||
+        (occurrence && row.id?.startsWith(requestedId + ':')));
+      const date = linkedRow?.date || requested;
+      if (followLink && date && Object.hasOwn(events, date)) {
+        const [eventYear, eventMonth, eventDay] = date.split('-').map(Number);
         year = eventYear;
         month = eventMonth - 1;
-        show(eventDay);
+        show(eventDay, linkedRow ? events[date].find(entry => entry[8] === linkedRow.id) : null);
       } else if (selected) {
         show(selected, selectedListing);
       } else {

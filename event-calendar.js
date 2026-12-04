@@ -55,7 +55,7 @@ function show(day, chosen = null) {
   }
   selected = day;
   const all = events[key(day)] || [];
-  selectedListing = chosen && all.find(row=>row[0]===chosen[0] && row[1]===chosen[1]);
+  selectedListing = chosen && all.find(row=>chosen[8] ? row[8]===chosen[8] : row[0]===chosen[0] && row[1]===chosen[1]);
   const listings = selectedListing ? [selectedListing] : all;
   const date = new Date(year, month, day).toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
   const panel = document.createElement('div');
