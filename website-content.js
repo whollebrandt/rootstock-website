@@ -401,6 +401,45 @@
     }
     return;
   }
+  function renderStore(products) {
+    const main = document.querySelector('main');
+    const shop = element('section');
+    shop.id = 'private-store';
+    const grid = element('div', '', 'shop-grid');
+    const bag = element('p', 'Your bag is empty.');
+    bag.setAttribute('role','status');
+    const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+    let count = 0, cents = 0;
+    shop.append(element('h1','Shop Rootstock'),bag,grid);
+    for (const product of products) {
+      const card = element('article'), price = Number(product.price);
+      const stock = Number(product.stock) || 0;
+      const add = element('button', stock ? 'Add to bag' : 'Out of stock', 'action');
+      add.type = 'button';
+      add.disabled = !stock || !product.price;
+      let quantity = 0;
+      add.onclick = () => {
+        count++;
+        quantity++;
+        cents += Math.round(price * 100);
+        add.disabled = quantity >= stock;
+        bag.textContent = 'Bag · '+count+(count === 1 ? ' item · ' : ' items · ')+money.format(cents/100)+' subtotal';
+      };
+      card.append(element('h2',product.name),element('p',product.price ? money.format(price) : 'Price pending'),
+        element('p',product.description),element('p',({shipping:'Ships to your home',both:'Pickup or shipping'})[product.fulfillment] || 'Pickup at Rootstock'),add);
+      grid.append(card);
+    }
+    if (!products.length) grid.append(element('p','Save a product in Merch store drafts to see it here.'));
+    document.head.append(element('style',`
+      #private-store{max-width:76rem;margin:auto;padding:clamp(8rem,15vw,13rem) clamp(1.25rem,5vw,5rem) 5rem;min-height:65vh}
+      #private-store h1{font:normal clamp(2.5rem,7vw,5rem)/1.1 Georgia,serif;margin:0 0 1rem}
+      .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:2rem}
+      .shop-grid article{padding:1.5rem;border:1px solid #8886;border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+      .shop-grid h2{font:normal 1.6rem/1.2 Georgia,serif;margin:0}.shop-grid button:disabled{opacity:.55}
+    `));
+    main.replaceChildren(shop);
+    window.scrollTo(0,0);
+  }
   let rendered = false;
   window.addEventListener('message', async event => {
     if (event.origin !== studioOrigin || event.source !== parent || rendered ||
@@ -409,6 +448,7 @@
     const draft = event.data;
     try {
       renderContent(draft.publication || await published, draft);
+      if (draft.section === 'private-merch') renderStore(draft.products);
       document.body.append(element('div', 'PRIVATE DRAFT · NOT PUBLISHED', 'studio-draft-badge'));
       if (draft.section === 'events' && /^\d{4}-\d{2}-\d{2}$/.test(draft.date || '') && typeof show === 'function') {
         const [eventYear, eventMonth, eventDay] = draft.date.split('-').map(Number);
