@@ -462,13 +462,56 @@
       const available = key => [...quantities.keys()].every(p=>(p.fulfillment||'pickup')===key || p.fulfillment==='both');
       if(!available(method))method=methods.find(([key])=>available(key))?.[0] || '';
       const note = element('p');note.setAttribute('role','status');
-      function describe(){note.textContent=method==='pickup'?'Pickup at Rootstock in Williamson, NY.':method==='shipping'?'Shipping selected. Shipping charges are excluded from this preview subtotal.':'These items need different fulfillment methods. Remove an item to continue.';}
+      function describe(){note.textContent=method==='pickup'?'Pickup at Rootstock in Williamson, NY.':method==='shipping'?'Sample flat-rate shipping is $6.95 per order.':'These items need different fulfillment methods. Remove an item to continue.';}
       for(const [key,label] of methods){
         const field=element('label'), radio=element('input');radio.type='radio';radio.name='preview-delivery';radio.value=key;
         radio.disabled=!available(key);radio.checked=method===key;
         radio.onchange=()=>{method=key;describe();};field.append(radio,document.createTextNode(' '+label));delivery.append(field);
       }
-      describe();detail.append(element('h2','Subtotal '+money.format(cents/100)),delivery,note);
+      const checkout=control('Preview checkout',showCheckout);
+      checkout.disabled=!method;
+      describe();detail.append(element('h2','Subtotal '+money.format(cents/100)),delivery,note,checkout);
+    }
+    const sample={name:'Sample Guest',street:'100 Example Lane',city:'Williamson',state:'NY',zip:'14589'};
+    function orderSummary(){
+      const summary=element('section');
+      const subtotal=refresh();
+      const fee=method==='shipping'?695:0;
+      const list=element('ul');
+      for(const [p,n] of quantities)list.append(element('li',n+' × '+p.name+' · '+money.format(lineCents(p)/100)));
+      summary.append(element('h2','Order summary'),list,element('p','Merchandise '+money.format(subtotal/100)),
+        element('p',method==='shipping'?'Sample flat-rate shipping $6.95':'Pickup at Rootstock · Free'),
+        element('strong','Preview total '+money.format((subtotal+fee)/100)));
+      return summary;
+    }
+    function showCheckout(){
+      if(!method || !quantities.size)return;
+      title.textContent='Checkout preview';
+      const form=element('form');form.autocomplete='off';
+      form.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(!form.reportValidity())return;
+        const summary=orderSummary();
+        title.textContent='Sample order confirmed';
+        const location=method==='pickup'?'Pickup at Rootstock, 3274 Eddy Road, Williamson, NY.':
+          'Sample shipping destination: '+sample.street+', '+sample.city+', '+sample.state+' '+sample.zip+'.';
+        detail.replaceChildren(element('p','Preview confirmation '+crypto.randomUUID().slice(0,8).toUpperCase()),
+          element('p',sample.name+' · '+location),summary,element('p','Amount charged $0.00. This simulation creates no order or shipment.'),
+          control('Return to shop',()=>{detail.hidden=true; grid.hidden=bag.hidden=false;title.textContent='Shop Rootstock';bag.focus();}));
+        quantities.clear();refresh();title.tabIndex=-1;title.focus();
+      });
+      const labels={name:method==='pickup'?'Pickup name':'Recipient name',street:'Street address',city:'City',state:'State',zip:'ZIP code'};
+      for(const key of method==='pickup'?['name']:Object.keys(labels)){
+        const label=element('label',labels[key]);const input=element('input');
+        input.value=sample[key];input.required=true;input.maxLength=120;
+        input.oninput=()=>{sample[key]=input.value;};
+        label.append(input);form.append(label);
+      }
+      form.className='preview-checkout';
+      const confirm=element('button','Confirm sample order','action');confirm.type='submit';
+      form.append(orderSummary(),confirm);
+      detail.replaceChildren(control('Back to bag',showBag),element('p','Try the sample details. No payment information is needed.'),form);
+      title.tabIndex=-1;title.focus();window.scrollTo(0,0);
     }
     bag.onclick=()=>{showBag();detail.querySelector('button').focus();window.scrollTo(0,0);};
     shop.append(title,bag,detail,grid);
@@ -496,6 +539,7 @@
       #private-store h1{font:normal clamp(2.5rem,7vw,5rem)/1.1 Georgia,serif;margin:0 0 1rem}
       .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:2rem}
       #private-store [hidden]{display:none!important}
+      .preview-checkout{display:grid;gap:1rem;max-width:36rem;margin:1.25rem 0}.preview-checkout label{display:grid;gap:.35rem}.preview-checkout input{box-sizing:border-box;width:100%;min-height:44px;padding:.5rem .75rem;border-radius:.5rem;font:inherit}.preview-checkout button{justify-self:start}
       .bag-line{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid #8886}
       .bag-line img{width:clamp(64px,18vw,112px);aspect-ratio:1;object-fit:cover;border-radius:8px}
       .bag-line h2{font:normal 1.4rem Georgia,serif;margin:0}.bag-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
