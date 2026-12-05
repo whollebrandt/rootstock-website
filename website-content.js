@@ -425,6 +425,11 @@
         add.disabled = quantity >= stock;
         bag.textContent = 'Bag · '+count+(count === 1 ? ' item · ' : ' items · ')+money.format(cents/100)+' subtotal';
       };
+      if (typeof product.photo === 'string' && product.photo.startsWith('data:image/jpeg;base64,')) {
+        const image = element('img');
+        image.alt = product.name; image.src = product.photo;
+        card.append(image);
+      }
       card.append(element('h2',product.name),element('p',product.price ? money.format(price) : 'Price pending'),
         element('p',product.description),element('p',({shipping:'Ships to your home',both:'Pickup or shipping'})[product.fulfillment] || 'Pickup at Rootstock'),add);
       grid.append(card);
@@ -435,6 +440,7 @@
       #private-store h1{font:normal clamp(2.5rem,7vw,5rem)/1.1 Georgia,serif;margin:0 0 1rem}
       .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:2rem}
       .shop-grid article{padding:1.5rem;border:1px solid #8886;border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+      .shop-grid article img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;margin-bottom:1rem}
       .shop-grid h2{font:normal 1.6rem/1.2 Georgia,serif;margin:0}.shop-grid button:disabled{opacity:.55}
     `));
     main.replaceChildren(shop);
