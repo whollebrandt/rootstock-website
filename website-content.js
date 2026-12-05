@@ -203,7 +203,7 @@
   function effect(name, value) {
     switch (name) {
       case 'food': food(value); break;
-      case 'events': publicEvents(value); break;
+      case 'events': if(typeof events !== 'undefined')publicEvents(value); break;
       case 'musicEmail':
         if (value && document.querySelector('#music-application')) document.querySelector('#music-application').dataset.email = value;
         break;
@@ -243,6 +243,60 @@
         break;
     }
   }
+  function signupSection(preview) {
+    const section = element('section', '', 'section rootstock-membership');
+    section.id = 'join-rootstock';
+    const heading = element('h2', 'Join Rootstock');
+    const form = element('form');
+    for (const [key, title, max] of [['name','Your name',60],['email','Email address',254]]) {
+      const label = element('label',title), input = element('input');
+      input.name = key; input.type = key === 'email' ? 'email' : 'text'; input.autocomplete = key;
+      input.required = true; input.maxLength = max; label.append(input); form.append(label);
+    }
+    const trap = element('input');trap.name = 'company';trap.hidden = true;trap.tabIndex = -1;trap.autocomplete = 'off';
+    const submit = element('button',preview ? 'Join Rootstock (preview)' : 'Join Rootstock','action primary');
+    submit.type = 'submit';submit.disabled = preview;
+    const status = element('p');status.setAttribute('role','status');
+    form.append(trap,submit,status);
+    form.onsubmit = async e => {
+      e.preventDefault();if(preview||submit.disabled)return;
+      submit.disabled = true;status.textContent = 'Submitting your signup…';
+      try {
+        const response = await fetch(studioOrigin+'/api/website/join',{method:'POST',credentials:'omit',body:new URLSearchParams(new FormData(form))});
+        const result = await response.json();
+        if(!response.ok||!result.received)throw Error(result.detail || 'Please try again.');
+        form.replaceChildren(element('p','Thanks! We’ve received your Rootstock membership signup.'));
+      } catch(error) {status.textContent = error.message;submit.disabled = false;}
+    };
+    section.append(heading,element('p','Sign up for a free Rootstock membership.'),form);
+    return section;
+  }
+  function applyVisibility(values, preview) {
+    const closed = values.maintenance === true;
+    let notice = document.getElementById('rootstock-maintenance');
+    if(closed && !notice) {
+      notice = element('main');notice.id = 'rootstock-maintenance';
+      notice.append(element('h1','Rootstock Cider & Spirits'),element('p','We’re updating our website. Please visit again soon.'));
+      document.body.append(notice);
+    }
+    document.body.toggleAttribute('data-maintenance',closed);if(notice)notice.hidden = !closed;
+    const kitchen = document.querySelector('[data-weekly-special]');
+    const drinks = document.querySelector('#drink-specials,.homepage-drinks');
+    for (const [item,key] of [[kitchen,'weekly'],[drinks,'drinks']]) {
+      if(!item)continue;
+      const root = page==='menu.html' && key==='weekly' ? item.closest('section') : item;
+      root?.toggleAttribute('data-special-hidden',values[key] === false);
+      if(root?.previousElementSibling?.matches('.specials-label'))root.previousElementSibling.toggleAttribute('data-special-hidden',values[key] === false);
+    }
+    if(page==='index.html')document.querySelector('#specials')?.toggleAttribute('data-special-hidden',values.weekly===false && values.drinks===false);
+    const section=document.getElementById('join-rootstock');
+    if(values.membership===true && !closed && ['index.html','mug-club.html'].includes(page)){
+      if(!section)(document.querySelector('.homepage-content') || document.querySelector('main'))?.append(signupSection(preview));
+    }else section?.remove();
+  }
+  function visibilityValues(fields){
+    return Object.fromEntries(fields.filter(f=>f.section==='visibility').map(f=>[f.key,f.value]));
+  }
   function renderContent(published, draft) {
     const fields = [...(published.fields || []).filter(field => field.section !== draft?.section), ...(draft?.fields || [])];
     const targets = fields.flatMap(field => field.targets.filter(binding => binding.page === page || binding.page === '*').map(binding => ({
@@ -262,10 +316,13 @@
       ? {...draft.values, photoAlt:draft.values['photo-alt']}
       : {...published.weeklySpecial, photo:published.weeklyPhoto, photoAlt:published.weeklyPhotoAlt};
     weekly(special);
+    const visibility=visibilityValues(fields);
+    if(inPreview && draft?.section!=='visibility'){visibility.maintenance=false;if(draft?.section==='weekly'||draft?.section==='drinks')visibility[draft.section]=true;}
+    applyVisibility(visibility, inPreview);
     const searchEntries = [];
-    if (special.title) searchEntries.push([special.title,'./#specials',(special.description || '').split('\n').join(' · ')]);
+    if (special.title && visibility.weekly!==false) searchEntries.push([special.title,'./#specials',(special.description || '').split('\n').join(' · ')]);
     const drinks = fields.find(field => field.section === 'drinks' && field.key === 'drinks')?.value || [];
-    for (const drink of drinks) if (drink.name) searchEntries.push([drink.name,'./#specials',drink.description || '']);
+    for (const drink of drinks) if (drink.name && visibility.drinks!==false) searchEntries.push([drink.name,'./#specials',drink.description || '']);
     document.dispatchEvent(new CustomEvent('rootstock-public-menu',{detail:searchEntries}));
     if (typeof renderMusicList === 'function') renderMusicList();
     const form = document.querySelector('#inquiry-form');
@@ -275,6 +332,12 @@
     }
   }
   document.head.append(element('style', `
+    [data-special-hidden],body[data-maintenance]>:not(#rootstock-maintenance):not(.studio-draft-badge){display:none!important}
+    #rootstock-maintenance,.rootstock-membership{max-width:64rem;margin:auto;padding:clamp(2rem,6vw,5rem) 1.25rem}
+    .rootstock-membership form{display:flex;align-items:end;gap:1rem;flex-wrap:wrap}
+    .rootstock-membership label{display:grid;gap:.4rem}
+    .rootstock-membership input{font:inherit;padding:.65rem;border:1px solid #888;border-radius:.5rem}
+    .rootstock-membership form p{flex-basis:100%}
     [data-studio-hidden]{display:none!important}
     header[style*='--studio-header']{background:var(--studio-header)!important}
     .studio-visit p{white-space:pre-line}
@@ -291,8 +354,13 @@
     .then(response => { if (!response.ok) throw Error('Publication unavailable'); return response.json(); });
   const published = readPublication().catch(() => ({}));
   if (!inPreview) {
-    let revision, refreshing = false;
-    published.then(data => { renderContent(data); revision = data.revision; });
+    let revision, previous, refreshing = false;
+    const initialDrinks=document.querySelector('.homepage-drinks,#drink-specials')?.cloneNode(true);
+    function displayData(data){
+      const fields=data.fields||[];
+      return JSON.stringify([data.weeklySpecial,data.weeklyPhoto,data.weeklyPhotoAlt,fields.filter(f=>f.section==='drinks'||f.section==='visibility')]);
+    }
+    published.then(data => { renderContent(data); revision = data.revision; previous = displayData(data); });
     async function refreshEvents() {
       if (document.hidden || refreshing) return;
       refreshing = true;
@@ -300,14 +368,34 @@
         const data = await readPublication();
         if (data.revision !== revision) {
           const listings = data.fields?.find(field => field.section === 'events' && field.key === 'listings');
-          publicEvents(listings?.value || [], false);
+          if(typeof events !== 'undefined')publicEvents(listings?.value || [], false);
+          if(displayData(data)!==previous){
+            const fields=data.fields||[], values=visibilityValues(fields);
+            const special={...data.weeklySpecial,photo:data.weeklyPhoto,photoAlt:data.weeklyPhotoAlt};
+            weekly(special);
+            const target=document.querySelector('.homepage-drinks,#drink-specials');
+            if(initialDrinks && target)target.replaceChildren(...initialDrinks.cloneNode(true).childNodes);
+            for(const field of fields.filter(f=>f.section==='drinks')){
+              for(const binding of field.targets.filter(t=>t.page===page||t.page==='*')){
+                const target=document.evaluate(binding.path,document,null,XPathResult.FIRST_ORDERED_NODE_TYPE,null).singleNodeValue;
+                if(target)bind(target,binding.attribute,field.value);
+              }
+            }
+            applyVisibility(values,false);
+            const drinks=fields.find(f=>f.section==='drinks'&&f.key==='drinks')?.value||[];
+            const search=[];
+            if(special.title&&values.weekly!==false)search.push([special.title,'./#specials',special.description||'']);
+            if(values.drinks!==false)for(const drink of drinks)search.push([drink.name,'./#specials',drink.description||'']);
+            document.dispatchEvent(new CustomEvent('rootstock-public-menu',{detail:search}));
+            previous=displayData(data);
+          }
           if (typeof renderMusicList === 'function') renderMusicList();
           revision = data.revision;
         }
       } catch (_) { /* Keep the last successful publication while offline. */ }
       finally { refreshing = false; }
     }
-    if (typeof events !== 'undefined') {
+    {
       setInterval(refreshEvents, 30000);
       document.addEventListener('visibilitychange', refreshEvents);
     }
@@ -320,7 +408,7 @@
     rendered = true;
     const draft = event.data;
     try {
-      renderContent(await published, draft);
+      renderContent(draft.publication || await published, draft);
       document.body.append(element('div', 'PRIVATE DRAFT · NOT PUBLISHED', 'studio-draft-badge'));
       if (draft.section === 'events' && /^\d{4}-\d{2}-\d{2}$/.test(draft.date || '') && typeof show === 'function') {
         const [eventYear, eventMonth, eventDay] = draft.date.split('-').map(Number);
