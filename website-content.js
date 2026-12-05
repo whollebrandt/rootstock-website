@@ -406,25 +406,80 @@
     const shop = element('section');
     shop.id = 'private-store';
     const grid = element('div', '', 'shop-grid');
-    const bag = element('p', 'Your bag is empty.');
-    bag.setAttribute('role','status');
+    const bag = element('button','Open bag','action');
+    bag.type = 'button';
+    const detail = element('section');
+    const title = element('h1','Shop Rootstock');
     const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-    let count = 0, cents = 0;
-    shop.append(element('h1','Shop Rootstock'),bag,grid);
+    const quantities = new Map(), buttons = new Map();
+    let method = 'pickup';
+    const lineCents = p => Math.round(Number(p.price)*100) * (quantities.get(p)||0);
+    function refresh(){
+      let count = 0, cents = 0;
+      for(const [p,n] of quantities){count += n; cents += lineCents(p);}
+      bag.textContent = count ? 'Open bag · '+count+' · '+money.format(cents/100) : 'Open bag (empty)';
+      for(const [p,button] of buttons) button.disabled = !p.price || (quantities.get(p)||0) >= Number(p.stock||0);
+      return cents;
+    }
+    function control(label,action){
+      const button = element('button',label,'action');
+      button.type = 'button'; button.onclick = action;
+      return button;
+    }
+    function showBag(){
+      grid.hidden = bag.hidden = true;
+      detail.hidden = false;
+      title.textContent = 'Your bag';
+      const back = control('Continue shopping',()=>{
+        detail.hidden = true; grid.hidden = bag.hidden = false;
+        title.textContent = 'Shop Rootstock'; bag.focus();
+      });
+      detail.replaceChildren(back);
+      const cents = refresh();
+      if(!quantities.size){detail.append(element('p','Your bag is empty.'));back.focus();return;}
+      for(const [p,n] of quantities){
+        const row = element('article', '', 'bag-line');
+        if(p.photo?.startsWith('data:image/jpeg;base64,')){
+          const img = element('img'); img.src=p.photo; img.alt=p.name; row.append(img);
+        }
+        const info = element('div');
+        info.append(element('h2',p.name),element('p',money.format(Number(p.price))+' each · '+money.format(lineCents(p)/100)+' total'));
+        const controls = element('div','','bag-controls');
+        const adjust = delta => {
+          quantities.set(p,n+delta);showBag();
+          const updated = Array.from(detail.querySelectorAll('.bag-line')).find(line=>line.querySelector('h2').textContent===p.name);
+          const available = updated?.querySelector('button:not(:disabled)');
+          available?.focus();
+        };
+        const less = control('−',()=>adjust(-1)), more = control('+',()=>adjust(1));
+        less.setAttribute('aria-label','Decrease quantity of '+p.name); more.setAttribute('aria-label','Increase quantity of '+p.name);
+        less.disabled=n<=1; more.disabled=n>=Number(p.stock);
+        controls.append(less,element('span','Quantity '+n),more,control('Remove',()=>{quantities.delete(p);showBag();detail.querySelector('button').focus();}));
+        info.append(controls);row.append(info);detail.append(row);
+      }
+      const delivery = element('fieldset'); delivery.append(element('legend','Fulfillment'));
+      const methods = [['pickup','Pickup at Rootstock'],['shipping','Ship to home']];
+      const available = key => [...quantities.keys()].every(p=>(p.fulfillment||'pickup')===key || p.fulfillment==='both');
+      if(!available(method))method=methods.find(([key])=>available(key))?.[0] || '';
+      const note = element('p');note.setAttribute('role','status');
+      function describe(){note.textContent=method==='pickup'?'Pickup at Rootstock in Williamson, NY.':method==='shipping'?'Shipping selected. Shipping charges are excluded from this preview subtotal.':'These items need different fulfillment methods. Remove an item to continue.';}
+      for(const [key,label] of methods){
+        const field=element('label'), radio=element('input');radio.type='radio';radio.name='preview-delivery';radio.value=key;
+        radio.disabled=!available(key);radio.checked=method===key;
+        radio.onchange=()=>{method=key;describe();};field.append(radio,document.createTextNode(' '+label));delivery.append(field);
+      }
+      describe();detail.append(element('h2','Subtotal '+money.format(cents/100)),delivery,note);
+    }
+    bag.onclick=()=>{showBag();detail.querySelector('button').focus();window.scrollTo(0,0);};
+    shop.append(title,bag,detail,grid);
+    detail.hidden=true;
     for (const product of products) {
       const card = element('article'), price = Number(product.price);
       const stock = Number(product.stock) || 0;
-      const add = element('button', stock ? 'Add to bag' : 'Out of stock', 'action');
-      add.type = 'button';
-      add.disabled = !stock || !product.price;
-      let quantity = 0;
-      add.onclick = () => {
-        count++;
-        quantity++;
-        cents += Math.round(price * 100);
-        add.disabled = quantity >= stock;
-        bag.textContent = 'Bag · '+count+(count === 1 ? ' item · ' : ' items · ')+money.format(cents/100)+' subtotal';
-      };
+      const add = control(stock ? 'Add to bag' : 'Out of stock',()=>{
+        quantities.set(product,(quantities.get(product)||0)+1);refresh();
+      });
+      buttons.set(product,add);
       if (typeof product.photo === 'string' && product.photo.startsWith('data:image/jpeg;base64,')) {
         const image = element('img');
         image.alt = product.name; image.src = product.photo;
@@ -434,11 +489,18 @@
         element('p',product.description),element('p',({shipping:'Ships to your home',both:'Pickup or shipping'})[product.fulfillment] || 'Pickup at Rootstock'),add);
       grid.append(card);
     }
+    refresh();
     if (!products.length) grid.append(element('p','Save a product in Merch store drafts to see it here.'));
     document.head.append(element('style',`
       #private-store{max-width:76rem;margin:auto;padding:clamp(8rem,15vw,13rem) clamp(1.25rem,5vw,5rem) 5rem;min-height:65vh}
       #private-store h1{font:normal clamp(2.5rem,7vw,5rem)/1.1 Georgia,serif;margin:0 0 1rem}
       .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:2rem}
+      #private-store [hidden]{display:none!important}
+      .bag-line{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid #8886}
+      .bag-line img{width:clamp(64px,18vw,112px);aspect-ratio:1;object-fit:cover;border-radius:8px}
+      .bag-line h2{font:normal 1.4rem Georgia,serif;margin:0}.bag-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+      .bag-controls button{padding:.45rem .7rem;min-height:40px}.bag-controls button:disabled{opacity:.45}
+      #private-store fieldset{display:flex;gap:1rem;flex-wrap:wrap;border:1px solid #8886;padding:1rem;border-radius:8px}
       .shop-grid article{padding:1.5rem;border:1px solid #8886;border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
       .shop-grid article img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;margin-bottom:1rem}
       .shop-grid h2{font:normal 1.6rem/1.2 Georgia,serif;margin:0}.shop-grid button:disabled{opacity:.55}
