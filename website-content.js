@@ -169,6 +169,13 @@
   function visitorDetails(values) {
     const footer = document.querySelector('footer');
     if (!footer) return;
+    const phone = values.phone || '(315) 589-8733';
+    const digits = phone.replace(/[^+0-9]/g, '');
+    const dial = 'tel:' + (/^\d{10}$/.test(digits) ? '+1' + digits : digits);
+    for (const number of document.querySelectorAll('[data-taproom-phone]')) {
+      number.href = dial;
+      number.textContent = phone;
+    }
     if (footer.hasAttribute('data-home-visit')) {
       const business = footer.querySelector('[data-business]');
       if (values.business) business.textContent = values.business;
@@ -176,7 +183,7 @@
       footer.querySelector('[data-hours]').textContent = values.hours || '';
       const contacts = footer.querySelector('[data-contacts]');
       contacts.replaceChildren();
-      if (values.phone) contacts.append(link('tel:' + values.phone.replace(/[^+0-9]/g, ''), values.phone));
+      contacts.append(link(dial, phone));
       if (values.email) contacts.append(link('mailto:' + values.email, values.email));
       if (values.directions) contacts.append(link(values.directions, 'Get directions'));
       return;
@@ -195,7 +202,7 @@
     const details = element('div', '', 'studio-visit');
     if (values.address) details.append(element('p', values.address));
     if (values.hours) details.append(element('p', values.hours));
-    if (values.phone) details.append(link('tel:' + values.phone.replace(/[^+0-9]/g, ''), values.phone));
+    details.append(link(dial, phone));
     if (values.email) details.append(link('mailto:' + values.email, values.email));
     if (values.directions) details.append(link(values.directions, 'Get directions'));
     if (details.childNodes.length) footer.append(details);
@@ -311,7 +318,7 @@
     }
     for (const field of fields) if (field.effect) effect(field.effect, field.value);
     const visit = Object.fromEntries(fields.filter(field => field.effect === 'visit').map(field => [field.key,field.value]));
-    if (Object.keys(visit).length) visitorDetails(visit);
+    visitorDetails(visit);
     const special = draft?.section === 'weekly'
       ? {...draft.values, photoAlt:draft.values['photo-alt']}
       : {...published.weeklySpecial, photo:published.weeklyPhoto, photoAlt:published.weeklyPhotoAlt};
