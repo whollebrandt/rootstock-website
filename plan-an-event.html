@@ -79,7 +79,7 @@ const inquiryForm = document.querySelector('#inquiry-form');
 const eventType = inquiryForm.elements.event_type;
 function syncWeddingOptions() {
   const options = document.querySelector('#wedding-options');
-  options.hidden = options.disabled = !eventType.selectedOptions[0]?.hasAttribute('data-wedding');
+  options.hidden = options.disabled = !eventType.options[eventType.selectedIndex]?.hasAttribute('data-wedding');
 }
 eventType.addEventListener('change', syncWeddingOptions);
 syncWeddingOptions();
