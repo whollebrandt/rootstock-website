@@ -1,10 +1,19 @@
 (() => {
 
+for (const group of document.querySelectorAll('header .about-dropdown')) {
+  if (group.querySelector('summary')?.textContent.trim() !== 'Events') continue;
+  const link = document.createElement('a');
+  link.href = 'all-events.html';
+  link.textContent = 'All Events';
+  group.querySelector('.about-options').prepend(link);
+}
+
 const siteSearch = document.querySelector('#site-search');
 const searchInput = document.querySelector('#site-search-query');
 const searchResults = document.querySelector('#site-search-results');
 const searchStatus = document.querySelector('#site-search-status');
 const searchPages = [
+  ['All Events', 'all-events.html', 'Upcoming events by month, dates, times and descriptions'],
   ['Mug Club', 'mug-club.html', 'Membership, mugs, join, renew, weekly free drink, growler, birthday, discounts'],
   ['Our Menu', 'menu.html', 'Food menu, kitchen, dining, lunch, dinner'],
   ['Weekly Specials', './#specials', 'Weekly food special, monthly drink specials, cocktails'],
