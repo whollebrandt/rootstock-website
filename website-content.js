@@ -93,6 +93,7 @@
           document.head.append(style);
         }
         break;
+      case 'eventRows': renderEventRows(target, value); break;
       case 'galleryList': gallery(target, value); break;
       case 'drinksList':
       case 'barList':
@@ -121,6 +122,49 @@
         parentNode.insertBefore(node, after);
       }
     }
+  }
+  function renderEventRows(target, rows) {
+    const available = rows.filter(row => row.name && row.availability !== 'Hidden');
+    const cards = [];
+    if (target.id === 'event-bars' || target.id === 'event-rooms') {
+      const isBar = target.id === 'event-bars';
+      const select = document.querySelector(isBar ? '#inquiry-form select[name="bar"]' : '#inquiry-form select[name="room"]');
+      const previous = select.value;
+      select.replaceChildren(new Option('Still deciding', ''));
+      for (const room of available) {
+        const card = element('article');
+        if (room.photo) {
+          const image = photo(room.photo, room.name);
+          image.style.cssText = 'width:100%;height:auto;border-radius:12px';
+          card.append(image);
+        }
+        card.append(element('strong', room.name), element('p', room.description));
+        if (room.capacity) card.append(element('p', 'Seats up to ' + room.capacity));
+        const rates = element('p', room.rates);
+        rates.style.whiteSpace = 'pre-line';
+        if (room.rates) card.append(rates);
+        cards.push(card);
+        select.add(new Option(room.name, room.name));
+      }
+      if (available.some(room => room.name === previous)) select.value = previous;
+    } else {
+      const selected = new Set([...target.querySelectorAll(':checked')].map(box => box.value));
+      for (const dish of available) {
+        const label = element('label', '', 'dish');
+        const input = element('input');
+        input.type = 'checkbox';
+        input.name = 'menu';
+        input.setAttribute('form', 'inquiry-form');
+        input.value = [dish.name, dish.price].filter(Boolean).join(' — ');
+        input.checked = selected.has(input.value) || selected.has(dish.name);
+        const detail = element('span');
+        detail.append(element('strong', dish.name), element('b', dish.price), element('small', dish.description));
+        label.append(input, detail);
+        cards.push(label);
+      }
+      target.previousElementSibling.hidden = !cards.length;
+    }
+    target.replaceChildren(...cards);
   }
   function food(rows) {
     if (page !== 'menu.html') return;
@@ -176,6 +220,13 @@
       number.href = dial;
       number.textContent = phone;
     }
+    for (const node of document.querySelectorAll('[data-kitchen-hours]')) {
+      node.hidden = !values.kitchenHours;
+      node.textContent = values.kitchenHours ? 'Kitchen hours · ' + values.kitchenHours : '';
+      node.style.whiteSpace = 'pre-line';
+    }
+    const general = document.querySelector('[data-general-contact]');
+    if (general) general.href = values.email ? 'mailto:' + values.email : dial;
     if (footer.hasAttribute('data-home-visit')) {
       const business = footer.querySelector('[data-business]');
       if (values.business) business.textContent = values.business;
@@ -185,7 +236,9 @@
       contacts.replaceChildren();
       contacts.append(link(dial, phone));
       if (values.email) contacts.append(link('mailto:' + values.email, values.email));
-      if (values.directions) contacts.append(link(values.directions, 'Get directions'));
+      const address = [values.address, values.location].filter(Boolean).join(', ');
+      const directions = values.directions || (address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address));
+      if (directions) contacts.append(link(directions, 'Get directions'));
       return;
     }
     const first = footer.querySelector('strong');

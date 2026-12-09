@@ -23,36 +23,37 @@
 <section id="catering" class="catering-panel" aria-labelledby="catering-title">
 <h2 id="catering-title">Catering at Rootstock</h2>
 <p>Build a menu for your gathering. Select the dishes you’re interested in, then share your date and guest count with our events team. Custom menus are available by inquiry.</p>
-<p class="sub">Prices below come from our previous event packet. Our team will confirm current pricing and availability for your date.</p><h3>Appetizers</h3><div class="dish-grid">
+<p class="sub" id="packet-note">Prices below come from our previous event packet. Our team will confirm current pricing and availability for your date.</p><h3>Appetizers</h3><div class="dish-grid" id="dishes-0">
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Nachos supreme"><span><strong>Nachos supreme</strong><b>$15 / platter</b><small>Cool Ranch nachos with vegetables, queso, shredded cheese and sour cream. Serves 2–3. Add pulled pork for $5.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Bavarian pretzels"><span><strong>Bavarian pretzels</strong><b>$39 / dozen</b><small>Large pretzels with queso or honey mustard.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Wings"><span><strong>Wings</strong><b>$19 / dozen</b><small>Smoked and fried. Choose mild, medium, hot, Country Sweet, Rootstock BBQ, sweet chili or garlic Parmesan.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Pepperoni pizza"><span><strong>Pepperoni pizza</strong><b>$15 each</b><small>12-inch pizza cut into eight slices, with red sauce and mozzarella.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Chicken tenders"><span><strong>Chicken tenders</strong><b>$39 / dozen</b><small>Crispy tenders with Rootstock BBQ or honey mustard.</small></span></label>
-</div><h3>Buffet mains</h3><div class="dish-grid">
+</div><h3>Buffet mains</h3><div class="dish-grid" id="dishes-1">
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Rootstock Pile Plate"><span><strong>Rootstock Pile Plate</strong><b>$20 / person</b><small>Burgers with pepper jack, macaroni salad and fries, finished with Chef Donnie’s meat hot sauce.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Chicken Parmesan and baked ziti"><span><strong>Chicken Parmesan and baked ziti</strong><b>$20 / person</b><small>Breaded chicken cutlets with house red sauce and mozzarella.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Sausage, peppers and onions"><span><strong>Sausage, peppers and onions</strong><b>$15 / person</b><small>Italian sausage with sautéed bell peppers and sweet onions.</small></span></label>
-</div><h3>Large pans · serves 20–30</h3><div class="dish-grid">
+</div><h3>Large pans · serves 20–30</h3><div class="dish-grid" id="dishes-2">
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Rootstock salad"><span><strong>Rootstock salad</strong><b>$100 / pan</b><small>Romaine, apples, goat cheese, candied walnuts and cider vinaigrette.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Macaroni salad"><span><strong>Macaroni salad</strong><b>$100 / pan</b><small>House-made macaroni salad.</small></span></label>
 <label class="dish"><input type="checkbox" form="inquiry-form" name="menu" value="Baked ziti"><span><strong>Baked ziti</strong><b>$100 / pan</b><small>Baked pasta with house red sauce and mozzarella.</small></span></label>
-</div><details><summary>Rooms and rental rates</summary><p>Four-hour private rental. Each price pair shows Rootstock catering first and outside catering second.</p><div class="dish-grid"><div><strong>Barrel Room · up to 50</strong><p>Saturday $300 / $500<br>Friday or Sunday $250 / $450<br>Monday–Thursday $200 / $400<br>Extra hour $50</p></div><div><strong>Cider Room · up to 150</strong><p>Saturday $700 / $950<br>Friday or Sunday $600 / $850<br>Monday–Thursday $500 / $750<br>Extra hour $100</p></div><div><strong>The Loft · up to 16</strong><p>Saturday $150 / $250<br>Friday or Sunday $125 / $225<br>Monday–Thursday $100 / $200<br>Extra hour $25</p></div></div></details><details><summary>Bar options</summary><p><strong>Main bar</strong> · No setup fee. Guests can run individual tabs or use a party tab.</p><p><strong>Private bar, paid by consumption</strong> · $5 setup per guest, 50 guests minimum. The host pays per drink, with a dedicated bartender in the room.</p><p><strong>Private open bar</strong> · No setup fee. Package pricing depends on hours and tier, with a minimum of 50 guests and three hours. All tiers include beer, house wine and Rootstock cider. Add well spirits or choose premium spirits.</p></details>
-<details><summary>Fees and event policies</summary><p>Packet prices exclude 8% sales tax and a 20% catering production fee. Gratuity is separate. Plates, napkins and silverware are included for catered food.</p><p>The full room rental reserves the space. Catering payment is due two weeks before the event. The packet lists cash, check, Venmo (@kristen-dennie) and credit cards, with a 4% card processing fee.</p><p>Outside caterers must be certified and operate from a licensed kitchen. Store-bought desserts are welcome at no charge. Bring plates and silverware for dessert. Decorations are welcome except glitter, confetti and beads.</p></details>
+</div><details><summary>Rooms and rental rates</summary><p>Four-hour private rental. Each price pair shows Rootstock catering first and outside catering second.</p><div class="dish-grid" id="event-rooms"><div><strong>Barrel Room · up to 50</strong><p>Saturday $300 / $500<br>Friday or Sunday $250 / $450<br>Monday–Thursday $200 / $400<br>Extra hour $50</p></div><div><strong>Cider Room · up to 150</strong><p>Saturday $700 / $950<br>Friday or Sunday $600 / $850<br>Monday–Thursday $500 / $750<br>Extra hour $100</p></div><div><strong>The Loft · up to 16</strong><p>Saturday $150 / $250<br>Friday or Sunday $125 / $225<br>Monday–Thursday $100 / $200<br>Extra hour $25</p></div></div></details><details><summary>Bar options</summary><div id="event-bars"><p id="bar-1"><strong>Main bar</strong> · No setup fee. Guests can run individual tabs or use a party tab.</p><p id="bar-2"><strong>Private bar, paid by consumption</strong> · $5 setup per guest, 50 guests minimum. The host pays per drink, with a dedicated bartender in the room.</p><p id="bar-3"><strong>Private open bar</strong> · No setup fee. Package pricing depends on hours and tier, with a minimum of 50 guests and three hours. All tiers include beer, house wine and Rootstock cider. Add well spirits or choose premium spirits.</p></div></details>
+<details><summary>Fees and event policies</summary><p id="policy-1">Packet prices exclude 8% sales tax and a 20% catering production fee. Gratuity is separate. Plates, napkins and silverware are included for catered food.</p><p id="policy-2">For standard private events, the full room rental reserves the space. Catering payment is due two weeks before the event. The packet lists cash, check, Venmo (@kristen-dennie) and credit cards, with a 4% card processing fee.</p><p id="policy-3">Outside caterers must be certified and operate from a licensed kitchen. Store-bought desserts are welcome at no charge. Bring plates and silverware for dessert. Decorations are welcome except glitter, confetti and beads.</p></details>
 <a class="action primary" href="#event-contact">Continue to event inquiry</a></section>
 <form id="inquiry-form" class="inquiry-form" data-delivery="mailto">
 <p id="inquiry-note" class="sub wide">Preparing your inquiry opens an email draft. Review it in your email app and send it to our events team.</p>
 <label>Name<input id="event-contact" name="name" autocomplete="name" required maxlength="120"></label>
 <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
-<label>Event type<select name="event_type" required><option value="">Select an event type</option><option>Birthday or celebration</option><option>Wedding or rehearsal dinner</option><option>Corporate or group event</option><option>Other</option></select></label>
+<label>Event type<select name="event_type" required><option value="">Select an event type</option><option>Birthday or celebration</option><option data-wedding>Wedding or rehearsal dinner</option><option>Corporate or group event</option><option>Other</option></select></label>
 <label>Preferred date (optional)<input name="preferred_date" type="date"></label>
 <label>Estimated guest count<input name="guest_count" type="number" min="1" step="1" required></label>
-<label class="wide">Catering preference (optional)
-<select id="catering-interest" name="catering"><option value="">Select a preference</option><option>Send me Rootstock menus and pricing</option><option>I’d like to discuss an outside caterer</option><option>I’m still deciding</option></select></label>
+<div class="wide"><label>Catering preference (optional)
+<select id="catering-interest" name="catering"><option value="">Select a preference</option><option>Rootstock catering</option><option>I’d like to discuss an outside caterer</option><option>I’m still deciding</option></select></label>
 <label>Preferred room<select name="room"><option value="">Still deciding</option><option>Barrel Room</option><option>Cider Room</option><option>The Loft</option></select></label>
 <label>Bar preference<select name="bar"><option value="">Still deciding</option><option>Main bar</option><option>Private consumption bar</option><option>Open bar · beer, wine and cider</option><option>Open bar · well spirits</option><option>Open bar · premium spirits</option></select></label>
-<label class="wide">Dietary needs, quantities or other requests we should know? (optional)<textarea name="details" rows="5" maxlength="3000"></textarea></label>
+</div><label class="wide">Dietary needs, quantities or other requests we should know? (optional)<textarea name="details" rows="5" maxlength="3000"></textarea></label>
+<fieldset class="wide" id="wedding-options" hidden disabled><legend>Wedding plans</legend><p id="wedding-details">The previous wedding packet offered Friday and Saturday rentals from noon to 10 p.m. and Sunday from 10 a.m. to 6 p.m. Full-facility weddings accommodated up to 250. Standing ceremonies were $250 and seated ceremonies were $750 for up to 100 seats. A 50% rental deposit reserved the date, with the balance and catering due one month before the wedding. Ask our team to confirm current terms. Previous Friday / Saturday / Sunday rates were $1,100 / $1,250 / $950 for the Barrel Room, $2,200 / $2,500 / $1,900 for the Cider Room, and $6,000 / $7,000 / $5,000 for the full facility. Early entry was $125, $200 or $250 per hour, respectively.</p><label><input type="checkbox" name="wedding" value="Full facility"> Ask about the full facility</label><label><input type="checkbox" name="wedding" value="On-site ceremony"> Ask about an on-site ceremony</label></fieldset>
 <button type="submit" disabled class="action primary wide">Prepare inquiry email</button>
 <p id="inquiry-status" class="sub wide" role="status"></p>
 <div class="wide" id="inquiry-fallback" hidden>
@@ -72,9 +73,16 @@
 <li class="calendar-jam"><span class="event-dot" aria-hidden="true"></span>Jam Night</li>
 <li class="calendar-other"><span class="event-dot" aria-hidden="true"></span>Other events</li>
 </ul><div class="cal-grid" id="cal"></div><div class="event-detail" id="detail" aria-live="polite"><div><span class="tag">Upcoming at Rootstock</span><strong>Select a highlighted date</strong><small>Event details will appear here.</small></div></div></div>
-<p class="sub"><small>Preview calendar with sample events. Contact the events team to confirm private booking availability.</small></p>
+<p class="sub"><small>Contact the events team to confirm private booking availability.</small></p>
 </section></main><footer>Rootstock Cider &amp; Spirits · Williamson, New York</footer><script>
 const inquiryForm = document.querySelector('#inquiry-form');
+const eventType = inquiryForm.elements.event_type;
+function syncWeddingOptions() {
+  const options = document.querySelector('#wedding-options');
+  options.hidden = options.disabled = !eventType.selectedOptions[0]?.hasAttribute('data-wedding');
+}
+eventType.addEventListener('change', syncWeddingOptions);
+syncWeddingOptions();
 const inquiryStatus = document.querySelector('#inquiry-status');
 const inquiryRecipient = 'events@rootstockciderandspirits.com';
 inquiryForm.querySelector('button[type="submit"]').disabled = false;
@@ -85,7 +93,7 @@ inquiryForm.addEventListener('submit', event => {
   const answers = [
     ['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'],
     ['Event type', 'event_type'], ['Preferred date', 'preferred_date'],
-    ['Estimated guest count', 'guest_count'], ['Catering preference', 'catering'], ['Room', 'room'], ['Bar', 'bar'], ['Menu selections', 'menu'], ['Additional details', 'details']
+    ['Estimated guest count', 'guest_count'], ['Catering preference', 'catering'], ['Room', 'room'], ['Bar', 'bar'], ['Menu selections', 'menu'], ['Wedding requests', 'wedding'], ['Additional details', 'details']
   ];
   const body = answers.map(([label, key]) => label + ': ' + (data.getAll(key).join(', ').trim() || 'Not provided'))
     .join('\n').replace(/\r\n|\r|\n/g, '\r\n');
