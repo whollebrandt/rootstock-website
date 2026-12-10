@@ -52,7 +52,7 @@ footer strong { color:var(--text); }
   <div class="intro">
     <span class="eyebrow">Rootstock Cider &amp; Spirits</span>
     <h1>Our Menu</h1>
-    <p>Select either page to enlarge it.</p>
+    <p id="printed-menu-instructions">Select either page to enlarge it.</p>
   </div>
   <div class="spread">
     <figure>
@@ -107,6 +107,34 @@ menuViewer.querySelector('#close-menu-viewer').addEventListener('click', () => m
 <script src="event-data.js"></script>
 <script src="site-navigation.js"></script>
 <script src="website-content.js"></script>
+<script>
+(() => {
+  const hub = 'https://rootstock-creative-studio-dev-api.onrender.com';
+  const printed = document.querySelector('.spread');
+  const instructions = document.getElementById('printed-menu-instructions');
+  if (!printed) return;
+  fetch(hub+'/api/food-menu', {credentials:'omit', cache:'no-store'})
+    .then(response => response.ok ? response.json() : null)
+    .then(menu => {
+      if (!menu?.publishedAt) return;
+      const frame = document.createElement('iframe');
+      frame.title = 'Rootstock food menu';
+      frame.style.cssText = 'position:absolute;visibility:hidden;display:block;width:100%;height:1px;border:0';
+      window.addEventListener('message', event => {
+        if (event.origin !== hub || event.source !== frame.contentWindow ||
+            event.data?.type !== 'rootstock-food-menu-height' ||
+            !Number.isFinite(event.data.height) || event.data.height < 120) return;
+        frame.style.height = Math.min(20000, Math.ceil(event.data.height)) + 'px';
+        frame.style.position = 'static';
+        frame.style.visibility = 'visible';
+        printed.style.display = 'none';
+        instructions.hidden = true;
+      });
+      frame.src = hub+'/food-menu';
+      printed.after(frame);
+    }).catch(() => {});
+})();
+</script>
 </body>
 </html>
 
