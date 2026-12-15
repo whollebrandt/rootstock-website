@@ -85,7 +85,7 @@ article{position:relative}.flyer-trigger{color:#dfbb95;text-decoration:underline
         const reserve = add(heading, 'a', 'Reserve a spot at ' + row.reservation.title);
         const query = new URLSearchParams({event:row.date});
         if (row.id) query.set('listing',row.id.split(':').slice(0,2).join(':'));
-        reserve.href = './?' + query + '#detail';
+        reserve.href = row.reservation.key === 'santa-workshop-2026' ? '/santas-workshop/' : './?' + query + '#detail';
         reserve.className = 'reservation-link';
       }
     }

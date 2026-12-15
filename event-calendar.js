@@ -245,6 +245,8 @@ function move(change) {
   detail.replaceChildren(panel);
   render();
 }
+// Standalone reservation pages reuse the form without rendering a calendar.
+if (cal && detail) {
 document.getElementById('prev').onclick = () => move(-1);
 document.getElementById('next').onclick = () => move(1);
 render();
@@ -310,7 +312,6 @@ render();
   move=function(n){offset=0;originalMove(n)};
   drawMobile();
   function checkDate() {
-    for (const item of reservationForms.values()) item.closeIfExpired();
     const previous = venuePart('day');
     const oldMonth = firstMonth;
     venueDate = venueClock.formatToParts(new Date());
@@ -330,4 +331,10 @@ render();
   setInterval(checkDate, 1000);
   document.addEventListener('visibilitychange', checkDate);
 })();
+}
 
+function checkReservationDeadline() {
+  for (const item of reservationForms.values()) item.closeIfExpired();
+}
+setInterval(checkReservationDeadline, 1000);
+document.addEventListener('visibilitychange', checkReservationDeadline);
