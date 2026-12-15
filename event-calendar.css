@@ -23,6 +23,25 @@
 .event-detail strong{display:block;font-size:19px;margin:7px 0}
 .event-detail small{color:var(--muted)}
 .event-detail small.sub{display:block;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.event-detail>div{min-width:0;width:100%}
+.event-reservation{display:grid;gap:18px;margin:21px 0;padding:clamp(15px,3vw,26px);border:1px solid #c9a27c70;border-radius:18px;background:#151d19;color:var(--ink);text-align:left;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:18px}
+.event-reservation h3{font:normal clamp(24px,3vw,31px)/1.14 Georgia,serif;margin:0}
+.event-reservation p{margin:0;font-size:14px;color:var(--muted)}
+.event-reservation .reservation-schedule{color:#e4bd96;font-weight:650;margin:7px 0 4px}
+.reservation-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(142px,.62fr);gap:15px;align-items:end}
+.reservation-fields label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+.reservation-fields input{box-sizing:border-box;min-width:0;width:100%;min-height:45px;border:1px solid #ffffff54;background:#ffffff0a;border-radius:9px;padding:9px 11px;color:var(--ink);font:normal 16px/1.4 system-ui,sans-serif}
+.event-reservation :is(button,input):focus-visible{outline:2px solid #e4bd96;outline-offset:3px}
+.reservation-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #ffffff26;padding-top:16px}
+.reservation-cost output{display:block;font-size:19px;font-weight:650;margin-bottom:3px}
+.reservation-footer button{background:#eee6db;color:#141815;font:600 16px system-ui,sans-serif;min-height:46px;border:0;padding:11px 23px;border-radius:100px;cursor:pointer}
+.reservation-footer button:enabled:hover{background:#fff8eb}
+.reservation-footer button:disabled{opacity:.7;cursor:default}
+.event-reservation .reservation-status{font-size:16px;color:#add9bc;font-weight:600}
+.event-reservation .reservation-status:empty{display:none}
+.event-reservation .reservation-error{color:#ffc0b6}
+@media(max-width:880px){.reservation-fields{grid-template-columns:minmax(0,1fr)}.reservation-footer button{width:100%}}
+@media(max-width:480px){.event-detail:has(.event-reservation){padding:13px}}
 
 @media(max-width:760px){.calendar-wrap{border-radius:22px;padding:13px}
 .cal-grid{gap:4px}

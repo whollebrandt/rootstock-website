@@ -46,6 +46,123 @@ function eventChoice(day,entry) {
   };
   return choice;
 }
+
+// Reuse the live form across calendar redraws without storing contact information on the device.
+const reservationForms = new Map();
+function eventReservation(config) {
+  const previous = reservationForms.get(config.key);
+  const version = JSON.stringify(config);
+  if (previous && previous.version === version) return previous.form;
+
+  const preview = new URLSearchParams(location.search).get('studioPreview') === '1';
+  const workshop = config.key === 'santa-workshop-2026';
+  const deadline = Date.parse(config.closesAt);
+  const closed = () => !Number.isFinite(deadline) || Date.now() >= deadline;
+  const currency = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',minimumFractionDigits:0});
+  const money = cents => currency.format(cents / 100);
+  const due = cents => cents ? money(cents) + (workshop ? ' due at pickup.' : ' due at the event.') : 'Free reservation';
+  const form = calendarNode('form', 'event-reservation');
+  form.method = 'post';
+  form.setAttribute('aria-label', config.title + ' reservations');
+  const heading = calendarNode('div', 'reservation-heading');
+  heading.append(calendarNode('h3', '', config.title + ' reservations'),
+    calendarNode('p', 'reservation-schedule', config.schedule));
+  if (workshop) heading.append(calendarNode('p', '', 'Each workshop spot reserves one craft. No reservation is needed to attend A Rootstock Christmas or visit Santa.'));
+  const fields = calendarNode('div', 'reservation-fields');
+  function field(caption, key, type) {
+    const label = calendarNode('label', '', caption);
+    const input = calendarNode('input', '');
+    Object.assign(input, {type, name:key, required:true, autocomplete:key === 'quantity' ? 'off' : key});
+    label.append(input);
+    fields.append(label);
+    return input;
+  }
+  const name = field('Name', 'name', 'text');
+  name.maxLength = 120;
+  name.pattern = '.*\\S.*';
+  const email = field('Email address', 'email', 'email');
+  email.maxLength = 254;
+  const quantity = field(config.quantityLabel, 'quantity', 'number');
+  Object.assign(quantity, {min:'1',max:'9999',step:'1',inputMode:'numeric',value:'1'});
+  const trap = calendarNode('input', '');
+  Object.assign(trap, {name:'companyWebsite',hidden:true,tabIndex:-1,autocomplete:'off'});
+  const footer = calendarNode('div', 'reservation-footer');
+  const costs = calendarNode('div', 'reservation-cost');
+  const total = calendarNode('output', '');
+  total.setAttribute('aria-live','polite');
+  costs.append(total);
+  if (config.priceCents) {
+    costs.append(calendarNode('p', '', money(config.priceCents) + ' per ' + config.unit + '. No payment is needed now.'));
+  }
+  const submit = calendarNode('button', '', preview ? 'Preview only' : workshop ? 'Reserve workshop spots' : 'Reserve spots');
+  submit.type = 'submit';
+  submit.disabled = preview;
+  footer.append(costs, submit);
+  const status = calendarNode('p', 'reservation-status');
+  status.setAttribute('role','status');
+  form.append(heading, fields, trap, footer, status);
+  function updateTotal() {
+    const count = quantity.valueAsNumber;
+    const valid = Number.isInteger(count) && count > 0 && count <= Number(quantity.max);
+    total.textContent = valid ? due(count * config.priceCents) : 'Enter a whole number of spots between 1 and 9,999.';
+  }
+  quantity.oninput = updateTotal;
+  updateTotal();
+  let sending = false, finished = false, attempt;
+  function closeIfExpired() {
+    if (!closed() || finished || sending) return;
+    finished = true;
+    fields.remove();
+    footer.remove();
+    status.textContent = 'Reservations are closed.';
+  }
+  closeIfExpired();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    closeIfExpired();
+    if (preview || sending || finished) return;
+    updateTotal();
+    if (!form.reportValidity()) return;
+    const data = {sheet:config.key,name:name.value.trim(),email:email.value.trim(),
+      quantity:quantity.valueAsNumber,companyWebsite:trap.value};
+    const fingerprint = JSON.stringify(data);
+    if (attempt?.fingerprint !== fingerprint) attempt = {id:crypto.randomUUID(),fingerprint};
+    sending = true;
+    for (const control of form.elements) control.disabled = true;
+    status.classList.remove('reservation-error');
+    status.textContent = 'Saving your reservation…';
+    try {
+      const response = await fetch('https://rootstock-creative-studio-dev-api.onrender.com/api/event-reservations', {
+        method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data, id:attempt.id}),signal:AbortSignal.timeout(45000)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.received) {
+        status.textContent = result.detail || 'We couldn’t save your reservation. Please try again.';
+        return;
+      }
+      finished = true;
+      attempt = null;
+      form.reset();
+      fields.remove();
+      footer.remove();
+      status.textContent = 'Reservation confirmed for ' + result.quantity +
+        (result.quantity === 1 ? ' spot. ' : ' spots. ') + (result.totalCents ? due(result.totalCents) : '');
+    } catch {
+      status.textContent = 'We couldn’t confirm your reservation. Try again with the same details.';
+    } finally {
+      sending = false;
+      if (!finished) {
+        for (const control of form.elements) control.disabled = false;
+        status.classList.add('reservation-error');
+        closeIfExpired();
+      }
+    }
+  };
+  reservationForms.set(config.key, {version, form, closeIfExpired});
+  return form;
+}
+
 function show(day, chosen = null) {
   if (year * 12 + month < firstMonth || year * 12 + month > lastMonth) {
     year = venuePart('year');
@@ -57,6 +174,7 @@ function show(day, chosen = null) {
   const all = events[key(day)] || [];
   selectedListing = chosen && all.find(row=>chosen[8] ? row[8]===chosen[8] : row[0]===chosen[0] && row[1]===chosen[1]);
   const listings = selectedListing ? [selectedListing] : all;
+  const focused = detail.contains(document.activeElement) ? document.activeElement : null;
   const date = new Date(year, month, day).toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
   const panel = document.createElement('div');
   panel.append(calendarNode('span', 'tag', date), calendarNode('strong', '', listings.map(row => row[0]).join(' · ') || 'No listed events'));
@@ -70,6 +188,7 @@ function show(day, chosen = null) {
     line.append(badge, document.createTextNode(' ' + title + (time ? ' — ' + time : '')));
     panel.append(line);
     if (description) panel.append(calendarNode('small', 'sub', description));
+    if (entry[9]) panel.append(eventReservation(entry[9]));
     for (const imageUrl of [flyer, ...(entry[7] || [])].filter(Boolean)) {
       const link = document.createElement('a');
       link.href = imageUrl;
@@ -88,6 +207,7 @@ function show(day, chosen = null) {
     }
   }
   detail.replaceChildren(panel);
+  if (focused?.isConnected) focused.focus({preventScroll:true});
   render();
 }
 function render() {
@@ -190,6 +310,7 @@ render();
   move=function(n){offset=0;originalMove(n)};
   drawMobile();
   function checkDate() {
+    for (const item of reservationForms.values()) item.closeIfExpired();
     const previous = venuePart('day');
     const oldMonth = firstMonth;
     venueDate = venueClock.formatToParts(new Date());

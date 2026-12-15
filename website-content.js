@@ -145,7 +145,7 @@
     for (const row of rows) {
       const category = categoryIds[row.category] || 'other';
       const show = ['music','jam'].includes(category) ? {cover:row.cover,checkoutUrl:row.tickets} : null;
-      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets,(row.additionalFlyers || []).map(item => item.image),row.id]);
+      (events[row.date] ||= []).push([row.name,row.time,row.flyer,row.description,category,show,row.tickets,(row.additionalFlyers || []).map(item => item.image),row.id,row.reservation]);
     }
     if (typeof render === 'function') {
       const requested = params.get('event');
@@ -159,6 +159,10 @@
         year = eventYear;
         month = eventMonth - 1;
         show(eventDay, linkedRow ? events[date].find(entry => entry[8] === linkedRow.id) : null);
+        if (location.hash === '#detail') {
+          const panel = document.getElementById('detail');
+          requestAnimationFrame(() => (panel.querySelector('.event-reservation') || panel).scrollIntoView({block:'start'}));
+        }
       } else if (selected) {
         show(selected, selectedListing);
       } else {
@@ -367,13 +371,19 @@
       const fields=data.fields||[];
       return JSON.stringify([data.weeklySpecial,data.weeklyPhoto,data.weeklyPhotoAlt,fields.filter(f=>f.section==='drinks'||f.section==='visibility')]);
     }
-    published.then(data => { renderContent(data); revision = data.revision; previous = displayData(data); });
+    // The Hub can link a spreadsheet independently of a website publication.
+    function currentRevision(data) {
+      const listings = data.fields?.find(field => field.section === 'events' && field.key === 'listings');
+      return JSON.stringify([data.revision, listings?.value?.filter(row => row.reservation).map(row => [row.id,row.reservation])]);
+    }
+    published.then(data => { renderContent(data); revision = currentRevision(data); previous = displayData(data); });
     async function refreshEvents() {
       if (document.hidden || refreshing) return;
       refreshing = true;
       try {
         const data = await readPublication();
-        if (data.revision !== revision) {
+        const nextRevision = currentRevision(data);
+        if (nextRevision !== revision) {
           const listings = data.fields?.find(field => field.section === 'events' && field.key === 'listings');
           if(typeof events !== 'undefined')publicEvents(listings?.value || [], false);
           if(displayData(data)!==previous){
@@ -397,7 +407,7 @@
             previous=displayData(data);
           }
           if (typeof renderMusicList === 'function') renderMusicList();
-          revision = data.revision;
+          revision = nextRevision;
         }
       } catch (_) { /* Keep the last successful publication while offline. */ }
       finally { refreshing = false; }
