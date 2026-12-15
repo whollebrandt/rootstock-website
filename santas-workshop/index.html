@@ -48,6 +48,7 @@ footer{border-top:1px solid #f6dac233;display:flex;align-items:center;gap:10px 2
 footer span:first-child{margin-right:auto}
 #copy,#retry{display:inline-flex;min-height:44px;align-items:center;padding:10px 16px;gap:9px;border:1px solid #f6dac252;border-radius:50px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 #copy:hover,#retry:hover{border-color:var(--gold)}
+[hidden]{display:none!important}
 #manual{padding:10px;width:min(100%,390px);font:inherit}
 #feedback:empty{display:none}
 @media(max-width:790px){
@@ -135,6 +136,12 @@ footer span:first-child{margin-right:auto}
    feedback.textContent='Copy the selected link.';
   }
  };
+ function closed(){
+  document.getElementById('booking-title').textContent='Reservations closed';
+  document.getElementById('copy').hidden=manual.hidden=true;
+  feedback.textContent='';
+  root.textContent='Reservations for this workshop are closed.';
+ }
  async function load(){
   root.textContent='Loading reservations…';
   try{
@@ -145,10 +152,11 @@ footer span:first-child{margin-right:auto}
    if(!Array.isArray(listings))throw Error();
    const config=listings.find(item=>item.reservation?.key==='santa-workshop-2026')?.reservation;
    if(!config||!(Date.parse(config.closesAt)>Date.now())){
-    root.textContent='Reservations for this workshop are closed.';
+    closed();
     return;
    }
    const form=eventReservation(config);
+   form.addEventListener('reservationsclosed',closed);
    form.querySelector('.reservation-heading').remove();
    root.replaceChildren(form);
   }catch{

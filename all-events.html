@@ -39,6 +39,20 @@ article{position:relative}.flyer-trigger{color:#dfbb95;text-decoration:underline
     const match = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec((time || '').trim());
     return match ? (+match[1] % 12 + (match[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(match[2] || 0) : 1440;
   }
+  let expiryTimer;
+  function expireButtons() {
+    clearTimeout(expiryTimer);
+    const now = Date.now();
+    let nextExpiry = Infinity;
+    for (const link of list.querySelectorAll('.reservation-link')) {
+      const deadline = Date.parse(link.dataset.closes);
+      if (now >= deadline) link.remove();
+      else nextExpiry = Math.min(nextExpiry, deadline);
+    }
+    if (Number.isFinite(nextExpiry)) expiryTimer = setTimeout(expireButtons, Math.min(nextExpiry - now, 2147483647));
+  }
+  window.addEventListener('pageshow', expireButtons);
+  document.addEventListener('visibilitychange', expireButtons);
   function renderMonth() {
     const start = new Date(Date.UTC(year, month - 1 + offset, 1));
     const prefix = start.toISOString().slice(0,7);
@@ -87,8 +101,10 @@ article{position:relative}.flyer-trigger{color:#dfbb95;text-decoration:underline
         if (row.id) query.set('listing',row.id.split(':').slice(0,2).join(':'));
         reserve.href = row.reservation.key === 'santa-workshop-2026' ? '/santas-workshop/' : './?' + query + '#detail';
         reserve.className = 'reservation-link';
+        reserve.dataset.closes = row.reservation.closesAt;
       }
     }
+    expireButtons();
     if (!list.children.length) add(list,'p',status || 'No upcoming events are listed for this month.');
   }
   prev.onclick = () => { if (offset > 0) offset--; renderMonth(); };

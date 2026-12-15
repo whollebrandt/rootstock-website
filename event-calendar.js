@@ -109,12 +109,14 @@ function eventReservation(config) {
   quantity.oninput = updateTotal;
   updateTotal();
   let sending = false, finished = false, attempt;
-  function closeIfExpired() {
-    if (!closed() || finished || sending) return;
+  function closeIfExpired(serverClosed = false) {
+    if ((!serverClosed && !closed()) || finished || (sending && !serverClosed)) return;
     finished = true;
     fields.remove();
     footer.remove();
+    status.classList.remove('reservation-error');
     status.textContent = 'Reservations are closed.';
+    form.dispatchEvent(new Event('reservationsclosed'));
   }
   closeIfExpired();
   form.onsubmit = async event => {
@@ -136,6 +138,10 @@ function eventReservation(config) {
         method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...data, id:attempt.id}),signal:AbortSignal.timeout(45000)
       });
+      if (response.status === 410) {
+        closeIfExpired(true);
+        return;
+      }
       const result = await response.json();
       if (!response.ok || !result.received) {
         status.textContent = result.detail || 'We couldn’t save your reservation. Please try again.';
@@ -338,3 +344,4 @@ function checkReservationDeadline() {
 }
 setInterval(checkReservationDeadline, 1000);
 document.addEventListener('visibilitychange', checkReservationDeadline);
+window.addEventListener('pageshow', checkReservationDeadline);
