@@ -206,9 +206,12 @@ function show(day, chosen = null) {
       link.append(image);
       panel.append(link);
     }
-    if (tickets) {
-      const link = calendarNode('a', 'action', 'Buy Tickets');
-      link.href = tickets;
+    const offer = entry[10];
+    if (tickets && (!offer || Date.now() < Date.parse(offer.closesAt))) {
+      const unavailable = offer && offer.remaining <= 0;
+      const label = unavailable ? (offer.soldOut ? 'Sold Out' : 'Tickets on hold') : (offer?.buttonText || 'Buy Tickets');
+      const link = calendarNode(unavailable ? 'span' : 'a', 'action', label);
+      if (!unavailable) link.href = tickets;
       panel.append(link);
     }
   }

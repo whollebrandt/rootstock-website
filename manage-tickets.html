@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#153d31">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src https://rootstock-creative-studio-dev-api.onrender.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Manage tickets · Rootstock Cider &amp; Spirits</title>
+<style>
+:root { color-scheme:light; --ink:#1e392d; --muted:#4f6859; --line:#d3ded1; --forest:#153d31; --gold:#fac57f }
+* { box-sizing:border-box }
+body { margin:0; background:#f3f3ea; color:var(--ink); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+[hidden] { display:none!important }
+main { width:min(100%,620px); margin:auto; padding:clamp(12px,4vw,32px) clamp(10px,4vw,22px) 50px }
+a { color:var(--forest); font-size:14px; font-weight:650; text-underline-offset:4px }
+.back { display:inline-flex; padding:9px 4px 16px; gap:8px; align-items:center; text-decoration:none }
+.back:hover { text-decoration:underline }
+article { background:white; border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 12px 42px #193e3010 }
+header { position:relative; isolation:isolate; overflow:hidden; background:var(--forest); color:#fff6dd; padding:clamp(22px,5vw,34px) clamp(18px,5vw,32px) }
+header svg { position:absolute; z-index:-1; right:-32px; top:-28px; opacity:.105; width:230px; fill:currentColor }
+header > div:first-of-type { text-transform:uppercase; font-size:12px; letter-spacing:.15em; font-weight:750; color:var(--gold) }
+h1,h2,p { margin:0; overflow-wrap:anywhere }
+h1 { font:bold clamp(29px,5vw,38px)/1.12 Georgia,serif; letter-spacing:-.025em; margin:10px 0 }
+h2 { font-size:19px; letter-spacing:-.025em }
+#when { font-weight:550 }
+.body { padding:clamp(18px,5vw,32px) }
+p,small { color:var(--muted); font-size:15px }
+button,input { font:inherit; color:inherit; background:white; border-radius:10px; border:1px solid #aec7b4; min-height:46px }
+button { cursor:pointer; padding:8px 12px; font-weight:650 }
+button:disabled { opacity:.45; cursor:default }
+button:enabled:hover { background:#edf4ec }
+:focus-visible { outline:3px solid #c77a31; outline-offset:3px }
+label { display:block; margin:12px 0 0; font-size:14px; font-weight:650 }
+input:not([type=checkbox]) { display:block; margin-top:6px; padding:10px 12px; width:100%; font-size:16px; font-weight:400 }
+.action { width:100%; color:white; background:#205438; border:0; min-height:50px; margin-top:15px; overflow-wrap:anywhere }
+.action:enabled:hover { background:var(--forest) }
+
+.row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px }
+p { margin-top:6px }
+#done p { margin-top:12px }
+.ticket { position:relative; margin-top:18px; border:1px solid var(--line); border-radius:14px; overflow-wrap:anywhere; padding:17px }
+h3 { font-size:17px; margin:0 }
+.tag { background:#edf4ea; border-radius:20px; padding:4px 10px; font-size:13px; font-weight:650; color:#245637 }
+.pending .tag { background:#fff0d4; color:#724812 }
+.transferred .tag,.admitted .tag { background:#eff0ef; color:#535f5a }
+.person { margin-top:12px; font-weight:650; color:var(--ink) }
+.person + p { margin-top:1px }
+.controls { display:flex; gap:9px; flex-wrap:wrap; margin-top:16px }
+.controls > * { flex:1 1 auto; margin:0; font-size:15px; font-weight:600 }
+.controls a { display:grid; padding:10px; place-items:center; border-radius:10px; border:1px solid #aec7b4; text-decoration:none; background:white; min-height:46px }
+.controls .action { width:auto; min-height:46px }
+.panel .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)) }
+.panel { border-top:1px dashed #bdccba; margin-top:14px; padding-top:12px }
+.code { text-align:center; margin:14px auto 0 }
+.code img { display:block; width:min(260px,100%); margin:auto; image-rendering:pixelated }
+.code a { display:inline-block; padding:9px 12px }
+#refresh { font-size:14px }
+#message:not(:empty) { margin:14px 0; padding:12px; border-radius:10px; color:#71351c; background:#fff0e5 }
+small { display:block; font-size:13px; margin-top:10px }
+input { max-width:100% }
+@media(max-width:380px){.ticket { padding:12px }.controls > * { flex:1 1 100% }}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="all-events.html"><span aria-hidden="true">←</span> All events</a>
+<article>
+<header>
+<svg aria-hidden="true" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="6" fill="none"/>
+  <path d="M5 120H195A97 97 0 0 1 5 120M83 121Q97 96 64 79L29 67Q65 73 81 82L64 44L88 77L100 96L116 65L150 43L125 68L110 93Q146 75 177 73Q119 89 115 103L111 121Z"/>
+  <g id="sprig"><path d="M95 65Q70 56 81 34Q99 42 95 65M99 57Q100 23 128 25Q127 42 99 57"/><circle cx="97" cy="24" r="5"/></g>
+  <use href="#sprig" transform="translate(48 22) scale(.55)"/><use href="#sprig" transform="translate(-8 21) scale(.61)"/>
+  <use href="#sprig" transform="translate(96 28) scale(.59)"/><use href="#sprig" transform="translate(-23 67) scale(.64)"/>
+  <use href="#sprig" transform="translate(88 71) scale(.68)"/>
+</svg>
+<div>Rootstock Cider &amp; Spirits</div>
+<h1 id="event">Event tickets</h1>
+<div id="when" hidden></div>
+</header>
+<div class="body">
+  <div id="message" role="alert" tabindex="-1"></div>
+  <section id="loading" aria-live="polite">
+    <h2>Opening your tickets…</h2>
+    <p></p>
+    <button hidden type="button" class="action" id="retry">Try again</button>
+    <noscript>Turn on JavaScript to view your tickets.</noscript>
+  </section>
+  <section id="order" hidden>
+    <div class="row"><h2 id="count"></h2><button type="button" id="refresh">Refresh status</button></div>
+    <p>Keep your order email private. Use Send to a friend to share just one ticket.</p>
+    <div id="list"></div>
+  </section>
+  <form id="accept" hidden>
+    <h2>You’ve been invited!</h2>
+    <p>Accept ticket <span id="number"></span> to get your own QR code. The original code will stop working.</p>
+    <label>Your name<input id="name" type="text" required maxlength="100" autocomplete="name" pattern=".*\S.*"></label>
+    <label>Your email<input id="email" type="email" required maxlength="254" autocomplete="email"></label>
+    <button class="action" type="submit">Accept ticket</button>
+  </form>
+  <section id="done" tabindex="-1" hidden>
+    <h2>Your ticket is ready</h2>
+    <p id="delivery"></p>
+    <div id="pass"></div>
+    <p>Save your QR code now. This invitation can only be used once.</p>
+  </section>
+</div>
+</article>
+</main>
+<script>
+'use strict';
+(() => {
+  // Clear the private fragment before any network request. Credentials stay in this closure only.
+  const {key,id,manage,invite}=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+  history.replaceState(null,'',location.pathname);
+  window.addEventListener('hashchange',()=>{ if(location.hash)location.reload(); });
+  const api='https://rootstock-creative-studio-dev-api.onrender.com/api/event-tickets';
+  const byId=id=>document.getElementById(id);
+  const form=byId('accept'), list=byId('list'), message=byId('message'), links=new Map();
+  const credential=manage?{manage}:{invite};
+  let busy=false,order,accepted=false;
+  const node=(tag,text,style)=>{
+    const child=document.createElement(tag);
+    if(text)child.textContent=text;
+    if(style)child.className=style;
+    return child;
+  };
+  function button(label,action,style){
+    const b=node('button',label,style);
+    b.type='button';
+    b.onclick=action;
+    return b;
+  }
+  function show(id){
+    for(const section of ['loading','order','accept','done'])byId(section).hidden=id!==section;
+  }
+  function unavailable(text,retry=false){
+    show('loading');
+    document.querySelector('#loading h2').textContent='Ticket link unavailable';
+    document.querySelector('#loading p').textContent=text;
+    byId('retry').hidden=!retry;
+    list.replaceChildren();
+  }
+  function warn(text){
+    message.textContent=text;
+    message.focus();
+  }
+  function lock(value){
+    busy=value;
+    for(const control of document.querySelectorAll('button,#accept input'))control.disabled=value;
+    list.inert=value;
+  }
+  async function request(action,fields={}){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),30000);
+    try{
+      const response=await fetch(api,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},signal:controller.signal,
+        body:JSON.stringify({action,key,id,...credential,...fields})});
+      const data=await response.json();
+      if(!response.ok || data.error)throw Object.assign(Error(data.error || 'This ticket is unavailable.'),{status:response.status});
+      return data;
+    }finally{clearTimeout(timeout);}
+  }
+  function heading(data){
+    byId('event').textContent=data.event;
+    const date=new Date(data.date+'T12:00Z').toLocaleDateString('en-US',{
+      weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+    byId('when').textContent=[date,data.time].filter(Boolean).join(' · ');
+    byId('when').hidden=false;
+  }
+  function code(ticket){
+    const panel=node('div','','code');
+    if(!/^data:image\/png;base64,[a-zA-Z0-9+/]+=*$/.test(ticket.qr || '')){
+      panel.append(node('p','The QR code is unavailable. Check your ticket email.'));
+      return panel;
+    }
+    const image=node('img');
+    image.src=ticket.qr;
+    image.alt='Admission QR code for ticket '+ticket.number;
+    const download=node('a','Save QR code');
+    download.href=ticket.qr;
+    download.download='Rootstock-ticket-'+ticket.number+'.png';
+    panel.append(image,download);
+    return panel;
+  }
+  function sharing(token){
+    const url='https://rootstockciderworks.com/manage-tickets.html#'+new URLSearchParams({key,id,invite:token});
+    const panel=node('div','','panel');
+    panel.append(node('b','Share this invitation privately'),
+      node('p','The first person to accept gets this ticket. Your original QR code then stops working.'));
+    const controls=node('div','','controls'), note=node('small');
+    note.setAttribute('role','status');
+    if(navigator.share)controls.append(button('Share',async()=>{
+      try{await navigator.share({title:'Your Rootstock ticket',url});}
+      catch(error){if(error.name!=='AbortError')note.textContent='Use Copy link to send the invitation.';}
+    },'action'));
+    controls.append(button('Copy link',async()=>{
+      try{
+        await navigator.clipboard.writeText(url);
+        note.textContent='Invitation copied. Send it privately to your guest.';
+      }catch{
+        const field=node('input');
+        field.value=url;
+        field.readOnly=true;
+        field.setAttribute('aria-label','Invitation link');
+        note.replaceChildren('Select and copy this invitation link.',field);
+        field.focus();
+        field.select();
+      }
+    }));
+    const body=encodeURIComponent('Here’s your invitation to a Rootstock event. Accept your ticket here.\n'+url);
+    const email=node('a','Email'), sms=node('a','Text');
+    email.href='mailto:?subject=Your%20Rootstock%20ticket&body='+body;
+    sms.href='sms:?body='+body;
+    controls.append(email,sms);
+    panel.append(controls,note);
+    return panel;
+  }
+  function card(ticket){
+    const {number,status}=ticket;
+    const names={available:'Available',pending:'Invitation pending',transferred:'Transferred',admitted:'Checked in'};
+    const row=node('section','','ticket '+status);
+    row.tabIndex=-1;
+    const title=node('div','','row');
+    title.append(node('h3','Ticket '+number),node('span',names[status],'tag'));
+    row.append(title);
+    if(status==='transferred'){
+      row.append(node('p','Your guest accepted this ticket. Only their new code will work.'));
+      return row;
+    }
+    if(status!=='available' && status!=='pending' && status!=='admitted')return row;
+    row.append(node('p',ticket.name,'person'),node('p',ticket.email));
+    if(status==='admitted')return row;
+    if(status==='pending'){
+      if(links.has(number))row.append(sharing(links.get(number)));
+      else row.append(node('p','Waiting for your guest. To replace a lost link, cancel this invitation and create a new one.'));
+    }
+    const controls=node('div','','controls'), pass=code(ticket);
+    pass.hidden=true;
+    const toggle=button('Show QR code',()=>{
+      pass.hidden=!pass.hidden;
+      toggle.textContent=pass.hidden?'Show QR code':'Hide QR code';
+      toggle.setAttribute('aria-expanded',String(!pass.hidden));
+    });
+    toggle.setAttribute('aria-expanded','false');
+    controls.append(toggle,status==='pending'
+      ? button('Cancel invitation',()=>change(ticket,'cancel'))
+      : button('Send to a friend',()=>change(ticket,'transfer'),'action'));
+    row.append(controls,pass);
+    return row;
+  }
+  function render(selected){
+    byId('count').textContent=order.quantity===1?'Your ticket':order.quantity+' tickets';
+    list.replaceChildren(...order.tickets.map(card));
+    show('order');
+    if(selected)queueMicrotask(()=>list.children[order.tickets.indexOf(selected)]?.focus());
+  }
+  async function change(ticket,action){
+    if(busy)return;
+    lock(true);
+    message.textContent='';
+    try{
+      const {number,invite:token}=await request(action,{number:ticket.number});
+      if(number!==ticket.number)throw Error();
+      if(action==='transfer'){
+        if(!token)throw Error();
+        links.set(number,token);
+        ticket.status='pending';
+      }else{
+        links.delete(number);
+        ticket.status='available';
+      }
+      render(ticket);
+    }catch(error){
+      links.delete(ticket.number);
+      unavailable(error.status?error.message:'This change could not be confirmed. Refresh the order to check its status.',true);
+    }finally{lock(false);}
+  }
+  async function load(){
+    if(busy || accepted)return;
+    if(!key || !id || !!manage===!!invite)return unavailable('Reopen the private ticket link in your email or invitation.');
+    lock(true);
+    try{
+      const data=await request(manage?'manage':'invitation');
+      heading(data);
+      if(manage){
+        order=data;
+        for(const num of links.keys()){
+          if(!order.tickets.some(t=>t.number===num && t.status==='pending'))links.delete(num);
+        }
+        render();
+      }else{
+        message.textContent='';
+        byId('number').textContent=data.number;
+        show('accept');
+      }
+    }catch(error){
+      unavailable(error.status?error.message:'We couldn’t open your tickets. Please try again.',error.status!==404);
+    }finally{lock(false);}
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(manage || busy || accepted || form.hidden)return;
+    lock(true);
+    message.textContent='';
+    try{
+      const ticket=await request('accept',{name:byId('name').value.trim(),email:byId('email').value.trim()});
+      accepted=true;
+      form.reset();
+      byId('delivery').textContent=ticket.emailed
+        ? 'We sent ticket '+ticket.number+' to '+ticket.email+'. Show this code at the door.'
+        : 'Email delivery could not be confirmed. Save ticket '+ticket.number+' below and show it at the door.';
+      byId('pass').replaceChildren(code(ticket));
+      show('done');
+      byId('done').focus();
+    }catch(error){
+      if(error.status===400)warn(error.message);
+      else{
+        warn('If you already accepted, check your email before trying again.');
+        unavailable(error.status?error.message:'We couldn’t confirm the transfer. Check your invitation again.',error.status!==404);
+      }
+    }finally{lock(false);}
+  };
+  byId('refresh').onclick=byId('retry').onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>

@@ -44,7 +44,7 @@ article{position:relative}.flyer-trigger{color:#dfbb95;text-decoration:underline
     clearTimeout(expiryTimer);
     const now = Date.now();
     let nextExpiry = Infinity;
-    for (const link of list.querySelectorAll('.reservation-link')) {
+    for (const link of list.querySelectorAll('.reservation-link[data-closes]')) {
       const deadline = Date.parse(link.dataset.closes);
       if (now >= deadline) link.remove();
       else nextExpiry = Math.min(nextExpiry, deadline);
@@ -102,6 +102,24 @@ article{position:relative}.flyer-trigger{color:#dfbb95;text-decoration:underline
         reserve.href = row.reservation.key === 'santa-workshop-2026' ? '/santas-workshop/' : './?' + query + '#detail';
         reserve.className = 'reservation-link';
         reserve.dataset.closes = row.reservation.closesAt;
+      }
+      if (row.tickets && /^https:\/\//i.test(row.tickets)) {
+        const offer = row.ticketOffer;
+        if (offer && Date.now() >= Date.parse(offer.closesAt)) continue;
+        let heading = title.parentElement;
+        if (heading === item) {
+          heading = document.createElement('div');
+          heading.className = 'reservation-title';
+          title.replaceWith(heading);
+          heading.append(title);
+        }
+        const unavailable = offer && offer.remaining <= 0;
+        const label = unavailable ? (offer.soldOut ? 'Sold Out' : 'Tickets on hold') :
+          (row.ticketLabel || 'Buy Tickets');
+        const buy = add(heading, unavailable ? 'span' : 'a', label);
+        buy.className = 'reservation-link';
+        if (!unavailable) buy.href = row.tickets;
+        if (offer) buy.dataset.closes = offer.closesAt;
       }
     }
     expireButtons();

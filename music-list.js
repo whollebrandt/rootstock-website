@@ -23,10 +23,16 @@ for (const [date, listings] of Object.entries(events).sort(([a], [b]) => a.local
     details.textContent = show.cover ? time + ' · ' + show.cover : time;
     copy.append(day, title, details);
     row.append(copy);
-    if (show.checkoutUrl || show.cover) {
+    const offer = show.ticketOffer;
+    if (offer && (offer.remaining <= 0 || Date.now() >= Date.parse(offer.closesAt))) {
+      const state = document.createElement('span');
+      state.className = 'action feature-action';
+      state.textContent = Date.now() >= Date.parse(offer.closesAt) ? 'Sales closed' : offer.soldOut ? 'Sold Out' : 'Tickets on hold';
+      row.append(state);
+    } else if (show.checkoutUrl || show.cover) {
       const control = document.createElement(show.checkoutUrl ? 'a' : 'button');
       control.className = 'action feature-action';
-      control.textContent = show.checkoutUrl ? 'Buy Tickets' : 'Ticket Preview';
+      control.textContent = show.checkoutUrl ? (offer?.buttonText || 'Buy Tickets') : 'Ticket Preview';
       control.setAttribute('aria-label', control.textContent + ' for ' + name);
       if (show.checkoutUrl) {
         control.href = show.checkoutUrl;

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#153d31">
+<title>Tickets · Rootstock Cider &amp; Spirits</title>
+<style>
+:root { color-scheme:light; --ink:#1e392d; --muted:#4f6859; --line:#d3ded1; --forest:#153d31; --gold:#fac57f }
+* { box-sizing:border-box }
+body { margin:0; background:#f3f3ea; color:var(--ink); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+[hidden] { display:none!important }
+main { width:min(100%,620px); margin:auto; padding:clamp(12px,4vw,32px) clamp(10px,4vw,22px) 50px }
+a { color:var(--forest); font-size:14px; font-weight:650; text-underline-offset:4px }
+.back { display:inline-flex; padding:9px 4px 16px; gap:8px; align-items:center; text-decoration:none }
+.back:hover { text-decoration:underline }
+article { background:white; border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 12px 42px #193e3010 }
+header { position:relative; isolation:isolate; overflow:hidden; background:var(--forest); color:#fff6dd; padding:clamp(22px,5vw,34px) clamp(18px,5vw,32px) }
+header svg { position:absolute; z-index:-1; right:-32px; top:-28px; opacity:.105; width:230px; fill:currentColor }
+header > div:first-of-type { text-transform:uppercase; font-size:12px; letter-spacing:.15em; font-weight:750; color:var(--gold) }
+h1,h2,p { margin:0; overflow-wrap:anywhere }
+h1 { font:bold clamp(29px,5vw,38px)/1.12 Georgia,serif; letter-spacing:-.025em; margin:10px 0 }
+h2 { font-size:19px; letter-spacing:-.025em }
+#when { font-weight:550 }
+.body { padding:clamp(18px,5vw,32px) }
+p,small { color:var(--muted); font-size:15px }
+button,input { font:inherit; color:inherit; background:white; border-radius:10px; border:1px solid #aec7b4; min-height:46px }
+button { cursor:pointer; padding:8px 12px; font-weight:650 }
+button:disabled { opacity:.45; cursor:default }
+button:enabled:hover { background:#edf4ec }
+:focus-visible { outline:3px solid #c77a31; outline-offset:3px }
+fieldset { min-inline-size:0; margin:0; border:0; padding:0 }
+.line,.qty { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:14px }
+.qty button { width:46px; font-size:22px; line-height:1 }
+output { font-size:18px; min-width:20px; font-weight:650; text-align:center }
+#cutoff { margin-top:13px; font-size:14px }
+.section { margin-top:21px; padding-top:20px; border-top:1px solid var(--line) }
+label { display:block; margin:12px 0 0; font-size:14px; font-weight:650 }
+input:not([type=checkbox]) { display:block; margin-top:6px; padding:10px 12px; width:100%; font-size:16px; font-weight:400 }
+.check { display:flex; gap:10px; align-items:center; min-height:38px; cursor:pointer }
+input[type=checkbox] { flex:none; width:20px; height:20px; min-height:0; margin:0; accent-color:#215338 }
+#delivery { font-size:14px; margin:4px 0 }
+#people section { background:#f2f6ef; border-radius:14px; padding:15px; margin-top:12px }
+#people h3 { margin:0; font-size:16px }
+#total { font-size:24px; letter-spacing:-.03em }
+.action { width:100%; color:white; background:#205438; border:0; min-height:50px; margin-top:15px; overflow-wrap:anywhere }
+.action:enabled:hover { background:var(--forest) }
+.secure { display:block; text-align:center; margin:10px 0 0; font-size:14px }
+#message:empty { display:none }
+#message { margin-top:14px; color:#743821; background:#fff3e8; padding:12px; border-radius:10px }
+#state h2 { font-size:23px; margin-bottom:6px }
+#state p { font-size:16px }
+#payment { margin-top:12px }
+#pay { padding:18px 8px }
+#pay h2 { padding:0 10px }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="all-events.html"><span aria-hidden="true">←</span> All events</a>
+<article>
+<header>
+<svg aria-hidden="true" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="6" fill="none"/>
+  <path d="M5 120H195A97 97 0 0 1 5 120M83 121Q97 96 64 79L29 67Q65 73 81 82L64 44L88 77L100 96L116 65L150 43L125 68L110 93Q146 75 177 73Q119 89 115 103L111 121Z"/>
+  <g id="sprig"><path d="M95 65Q70 56 81 34Q99 42 95 65M99 57Q100 23 128 25Q127 42 99 57"/><circle cx="97" cy="24" r="5"/></g>
+  <use href="#sprig" transform="translate(48 22) scale(.55)"/><use href="#sprig" transform="translate(-8 21) scale(.61)"/>
+  <use href="#sprig" transform="translate(96 28) scale(.59)"/><use href="#sprig" transform="translate(-23 67) scale(.64)"/>
+  <use href="#sprig" transform="translate(88 71) scale(.68)"/>
+</svg>
+<div>Rootstock Cider &amp; Spirits</div>
+<h1 id="event">Event tickets</h1>
+<div id="when" hidden></div>
+</header>
+<section class="body" id="state" role="status" tabindex="-1">
+<h2>Loading tickets…</h2>
+<p></p>
+<button type="button" class="action" id="retry" hidden>Refresh availability</button>
+<noscript>Turn on JavaScript to view available tickets.</noscript>
+</section>
+<form class="body" id="order" method="post" hidden>
+<fieldset id="details">
+  <div class="line">
+    <div><h2>General admission</h2><p id="price"></p></div>
+    <div class="qty">
+      <button type="button" id="minus" aria-label="Remove ticket">−</button>
+      <output id="quantity" aria-label="Tickets">1</output>
+      <button type="button" id="plus" aria-label="Add ticket">+</button>
+    </div>
+  </div>
+  <p id="cutoff"></p>
+  <section class="section">
+    <h2>Your details</h2>
+    <label>Your name<input id="name" type="text" maxlength="100" autocomplete="name" required pattern=".*\S.*"></label>
+    <label>Your email<input id="email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label class="check"><input type="checkbox" id="same" checked>Use my name and email for all tickets</label>
+    <p id="delivery" aria-live="polite"></p>
+    <div id="people"></div>
+  </section>
+  <div class="section line"><b>Order total</b><strong id="total" aria-live="polite"></strong></div>
+</fieldset>
+<p role="alert" id="message"></p>
+<button class="action" id="buy" type="submit">Buy Tickets</button>
+<small class="secure">Secure checkout with Stripe</small>
+</form>
+<section id="pay" hidden>
+<h2 tabindex="-1">Secure payment</h2>
+<div id="payment"></div>
+</section>
+</article>
+</main>
+<script>
+'use strict';
+(() => {
+  const api='https://rootstock-creative-studio-dev-api.onrender.com/api/event-tickets';
+  const key=new URLSearchParams(location.search).get('event');
+  const el=id=>document.getElementById(id);
+  const state=el('state'), form=el('order'), buy=el('buy'), same=el('same'), people=el('people');
+  const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+  const et=options=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',...options});
+  const storageKey='rootstock-ticket-checkout:'+key;
+  let offer,quantity=1,pending=false,complete=false,closingTimer,stripeScript,checkout,attempt;
+  function show(title,text,canRetry=false){
+    state.querySelector('h2').textContent=title;
+    state.querySelector('p').textContent=text;
+    el('retry').hidden=!canRetry;
+    state.hidden=false;
+    form.hidden=el('pay').hidden=true;
+  }
+  function expired(){
+    return Date.parse(offer.closesAt)<=Date.now();
+  }
+  function checkTime(){
+    clearTimeout(closingTimer);
+    if (complete || pending || attempt) return;
+    if (expired()) return show('Ticket sales have closed','Online sales for this event have ended.');
+    closingTimer=setTimeout(checkTime, Math.min(60000,Date.parse(offer.closesAt)-Date.now()+50));
+  }
+  function update(){
+    el('quantity').value=quantity;
+    el('minus').disabled=quantity<=1;
+    el('plus').disabled=quantity>=Math.min(10,offer.remaining);
+    el('total').textContent=money.format(offer.priceCents*quantity/100);
+    el('delivery').textContent=same.checked
+      ? quantity===1?'Your ticket will arrive by email with one QR code.':quantity+' QR codes in one email. Each ticket has its own code.'
+      :'Each guest with an email gets their own ticket. Leave an email blank to receive that ticket yourself.';
+    const count=same.checked ? 0 : quantity;
+    // Keep names in place when the guest changes quantity or toggles combined delivery.
+    while(people.children.length<count){
+      const section=document.createElement('section');
+      const n=people.children.length+1;
+      section.innerHTML='<h3>Ticket '+n+'</h3><label>Guest '+n+' name<input type="text" maxlength="100" autocomplete="off" required></label>'+
+        '<label>Guest '+n+' email (optional)<input type="email" maxlength="254" autocomplete="off"></label>';
+      section.querySelector('input').pattern=el('name').pattern;
+      people.append(section);
+    }
+    [...people.children].forEach((section,i)=>{
+      section.hidden=i>=count;
+      section.querySelectorAll('input').forEach(input=>input.disabled=section.hidden);
+    });
+  }
+  async function request(payload){
+    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),30000);
+    try{
+      const response=await fetch(api+(payload?'':'?key='+encodeURIComponent(key)),{
+        credentials:'omit',cache:'no-store',signal:controller.signal,
+        ...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+      });
+      const data=await response.json();
+      if(!response.ok || data.error) throw Object.assign(Error(data.error || 'Please try again.'),{status:response.status});
+      return data;
+    } finally { clearTimeout(timeout); }
+  }
+  async function load(){
+    if(!key) return show('Choose an event','Open the ticket button on an event to see its details.');
+    show('Loading tickets…','');
+    try{
+      offer=await request();
+      if(offer.key!==key || !Number.isInteger(offer.remaining) || !Number.isInteger(offer.priceCents) ||
+        offer.priceCents<50 || !Number.isFinite(Date.parse(offer.closesAt))) throw Error();
+      el('event').textContent=offer.event;
+      document.title=offer.event+' · Rootstock tickets';
+      const date=et({weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date(offer.date+'T12:00Z'));
+      el('when').textContent=[date,offer.time].filter(Boolean).join(' · ');
+      el('when').hidden=false;
+      if(expired()) return checkTime();
+      if(offer.remaining<=0 && offer.soldOut===false) return show('Tickets on hold','Other guests are checking out. Please check back for released tickets.',true);
+      if(offer.remaining<=0) return show('Sold Out','All tickets for this event have been claimed.');
+      if(!offer.publishableKey) return show('Checkout unavailable','Please check back shortly.',true);
+      const closes=et({month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(offer.closesAt));
+      el('price').textContent=money.format(offer.priceCents/100)+' per ticket';
+      el('cutoff').textContent='Ticket sales close '+closes+'.';
+      buy.textContent=offer.buttonText || 'Buy Tickets';
+      quantity=Math.min(quantity,offer.remaining);
+      if(previousAttempt())el('message').textContent='A previous checkout may still be open. If you paid, check your email. Otherwise enter the same details to resume.';
+      update();
+      state.hidden=true;
+      form.hidden=false;
+      checkTime();
+    }catch(error){
+      show('Tickets unavailable',error.status?error.message:'We couldn’t check ticket availability. Please try again.',true);
+    }
+  }
+  function stripeReady(){
+    if(window.Stripe) return Promise.resolve();
+    if(!stripeScript) stripeScript=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://js.stripe.com/endive/stripe.js';
+      script.onload=resolve;
+      script.onerror=()=>{script.remove();stripeScript=null;reject(Error());};
+      document.head.append(script);
+    });
+    return stripeScript;
+  }
+  function completed(){
+    complete=true;
+    try{sessionStorage.removeItem(storageKey);}catch{}
+    show('Thank you for your order!','Check your email for your order confirmation and a private link to manage your tickets. Tickets assigned to other email addresses go directly to those guests.');
+    state.focus();
+  }
+  function orderData(){
+    const buyer={name:el('name').value.trim(),email:el('email').value.trim()};
+    const guests=Array.from({length:quantity},(_,i)=>{
+      if(same.checked)return buyer;
+      const [name,email]=people.children[i].querySelectorAll('input');
+      return {name:name.value.trim(),email:email.value.trim() || buyer.email};
+    });
+    return {action:'checkout',key,priceCents:offer.priceCents,quantity,buyer,guests};
+  }
+  // Reuse one server hold after an interrupted response. Keep personal data out of browser storage.
+  function previousAttempt(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(storageKey));
+      if(saved?.until>Date.now())return saved;
+    }catch{}
+  }
+  async function startAttempt(payload){
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)));
+    const fingerprint=Array.from(new Uint8Array(hash)).join('-');
+    const previous=previousAttempt();
+    if(previous?.fingerprint===fingerprint)return {...payload,id:previous.id};
+    const id=crypto.randomUUID();
+    try{sessionStorage.setItem(storageKey,JSON.stringify({fingerprint,id,until:Date.now()+31*60000}));}catch{}
+    return {...payload,id};
+  }
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(pending || complete || form.hidden)return;
+    if(!attempt && expired())return checkTime();
+    pending=true;
+    const payload=attempt || orderData();
+    el('details').disabled=buy.disabled=true;
+    buy.textContent='Opening checkout…';
+    el('message').textContent='';
+    let received=false;
+    try{
+      await stripeReady();
+      const stripe=window.Stripe(offer.publishableKey);
+      if(!attempt)attempt=await startAttempt(payload);
+      const data=await request(attempt);
+      received=true;
+      if(!data.clientSecret || !data.session)throw Error();
+      checkout=await stripe.createEmbeddedCheckoutPage({fetchClientSecret:async()=>data.clientSecret,onComplete:completed});
+      if(complete)return;
+      form.hidden=true;
+      el('pay').hidden=false;
+      await checkout.mount('#payment');
+      if(!complete)el('pay').querySelector('h2').focus();
+    }catch(error){
+      if(complete)return;
+      checkout?.destroy?.();
+      checkout=null;
+      el('pay').hidden=true;
+      form.hidden=false;
+      pending=false;
+      if(!received && error.status===400){
+        attempt=null;
+        try{sessionStorage.removeItem(storageKey);}catch{}
+      }
+      if(!received && error.status===409) {
+        show('Check ticket availability',error.message+' If you already paid, check your email before trying again.',true);
+        el('retry').onclick=()=>location.reload();
+        return;
+      }
+      el('message').textContent=error.status?error.message:attempt?
+        'We couldn’t open checkout. Retry this same order. If you already paid, check your email first.':
+        'We couldn’t connect to Stripe. Please try again.';
+      el('details').disabled=!!attempt;
+      buy.disabled=false;
+      buy.textContent=attempt?'Retry this checkout':offer.buttonText || 'Buy Tickets';
+      checkTime();
+    }
+  };
+  el('minus').onclick=()=>{if(quantity>1){quantity--;update();}};
+  el('plus').onclick=()=>{if(quantity<Math.min(10,offer.remaining)){quantity++;update();}};
+  same.onchange=update;
+  el('retry').onclick=load;
+  load();
+})();
+</script>
+</body>
+</html>
